@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Attendance System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: linear-gradient(135deg, #1a3a5c, #2d6a9f);
+            padding: 14px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar h1 {
+            color: #fff;
+            font-size: 1.35rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .topbar .status-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: #e74c3c;
+            display: inline-block;
+            margin-right: 8px;
+            transition: background 0.3s;
+        }
+        .topbar .status-dot.ready { background: #2ecc71; }
+
+        .topbar .status-text {
+            color: #cdd8e4;
+            font-size: 0.85rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #fff;
+            border-bottom: 2px solid #e1e5ea;
+            padding: 0 20px;
+        }
+
+        .nav-tabs button {
+            padding: 13px 28px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: #777;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .nav-tabs button:hover { color: #2d6a9f; }
+        .nav-tabs button.active {
+            color: #1a3a5c;
+            border-bottom-color: #2d6a9f;
+            font-weight: 600;
+        }
+
+        .main-wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 25px 20px;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Camera section */
+        .cam-container {
+            position: relative;
+            width: 100%;
+            max-width: 580px;
+            margin: 0 auto;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+        }
+
+        #videoFeed {
+            width: 100%;
+            display: block;
+            transform: scaleX(-1);
+        }
+
+        #overlayCanvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            transform: scaleX(-1);
+        }
+
+        .cam-msg {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.65);
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            white-space: nowrap;
+        }
+
+        /* Register section */
+        .register-box {
+            background: #fff;
+            border-radius: 10px;
+            padding: 28px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+            max-width: 580px;
+            margin: 20px auto 0;
+        }
+
+        .register-box label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .register-box input[type="text"],
+        .register-box input[type="number"],
+        .register-box select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 7px;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .register-box input:focus, .register-box select:focus {
+            border-color: #2d6a9f;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 11px 24px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #2d6a9f;
+            color: #fff;
+        }
+        .btn-primary:hover { background: #1a3a5c; }
+        .btn-primary:disabled {
+            background: #a0b4c8;
+            cursor: not-allowed;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: #fff;
+        }
+        .btn-success:hover { background: #1e8449; }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: #fff;
+        }
+        .btn-danger:hover { background: #c0392b; }
+
+        .btn-outline {
+            background: transparent;
+            color: #2d6a9f;
+            border: 1.5px solid #2d6a9f;
+        }
+        .btn-outline:hover {
+            background: #2d6a9f;
+            color: #fff;
+        }
+
+        .capture-progress {
+            margin-top: 12px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: #2d6a9f;
+            border-radius: 4px;
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        .capture-info {
+            font-size: 0.82rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        /* Attendance tab */
+        .attendance-panel {
+            background: #fff;
+            border-radius: 10px;
+            padding: 28px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+            max-width: 580px;
+            margin: 20px auto 0;
+            text-align: center;
+        }
+
+        .recognized-name {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1a3a5c;
+            margin: 8px 0;
+        }
+
+        .recognized-time {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .match-confidence {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+        .match-confidence.high { background: #d4edda; color: #155724; }
+        .match-confidence.medium { background: #fff3cd; color: #856404; }
+        .match-confidence.low { background: #f8d7da; color: #721c24; }
+
+        /* Records tab */
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .records-header h2 {
+            font-size: 1.15rem;
+            color: #1a3a5c;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-row input, .filter-row select {
+            padding: 8px 12px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 7px;
+            font-size: 0.88rem;
+            outline: none;
+        }
+
+        .records-table-wrap {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table thead {
+            background: #f7f9fb;
+        }
+
+        table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            color: #7a8a9e;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            border-bottom: 2px solid #e8ecf0;
+        }
+
+        table td {
+            padding: 11px 16px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #f0f2f5;
+            color: #444;
+        }
+
+        table tr:hover td {
+            background: #fafbfc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .badge-in { background: #d4edda; color: #155724; }
+        .badge-out { background: #cce5ff; color: #004085; }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #aaa;
+        }
+        .empty-state svg {
+            width: 60px;
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+
+        /* People tab */
+        .people-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 18px;
+            margin-top: 15px;
+        }
+
+        .person-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+            text-align: center;
+            position: relative;
+        }
+
+        .person-card .avatar {
+            width: 70px; height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #e8ecf0;
+            margin-bottom: 10px;
+        }
+
+        .person-card h3 {
+            font-size: 1rem;
+            color: #1a3a5c;
+            margin-bottom: 3px;
+        }
+
+        .person-card .meta {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        .person-card .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #ccc;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: color 0.2s;
+        }
+        .person-card .delete-btn:hover { color: #e74c3c; }
+
+        /* toast */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 999;
+        }
+
+        .toast {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.88rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+            animation: slideIn 0.3s ease;
+            max-width: 320px;
+        }
+
+        .toast-success { background: #27ae60; color: #fff; }
+        .toast-error { background: #e74c3c; color: #fff; }
+        .toast-info { background: #2d6a9f; color: #fff; }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* loading overlay */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.92);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+
+        .spinner {
+            width: 44px; height: 44px;
+            border: 4px solid #e1e5ea;
+            border-top-color: #2d6a9f;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-overlay p {
+            margin-top: 16px;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+            text-align: center;
+        }
+
+        .stat-card .num {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1a3a5c;
+        }
+
+        .stat-card .lbl {
+            font-size: 0.8rem;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row { grid-template-columns: 1fr; }
+            .nav-tabs button { padding: 11px 16px; font-size: 0.85rem; }
+            .topbar h1 { font-size: 1.1rem; }
+            .filter-row { flex-direction: column; width: 100%; }
+            .filter-row input, .filter-row select { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p id="loadingText">Loading face recognition models...</p>
+    </div>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Top bar -->
+    <div class="topbar">
+        <h1>📋 Face Attendance System</h1>
+        <div style="display:flex;align-items:center;">
+            <span class="status-dot" id="statusDot"></span>
+            <span class="status-text" id="statusText">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-tabs">
+        <button class="active" onclick="switchTab('attendance')">Mark Attendance</button>
+        <button onclick="switchTab('register')">Register Face</button>
+        <button onclick="switchTab('records')">Records</button>
+        <button onclick="switchTab('people')">People</button>
+    </div>
+
+    <div class="main-wrap">
+
+        <!-- ======== ATTENDANCE TAB ======== -->
+        <div class="tab-content active" id="tab-attendance">
+            <div class="cam-container">
+                <video id="videoFeed" autoplay muted playsinline></video>
+                <canvas id="overlayCanvas"></canvas>
+                <div class="cam-msg" id="camMsg">Initializing camera...</div>
+            </div>
+
+            <div class="attendance-panel" id="attendancePanel">
+                <p style="color:#aaa;">Point your face at the camera to mark attendance</p>
+                <div style="margin-top:15px;">
+                    <button class="btn btn-success" id="btnCheckIn" onclick="markAttendance('IN')" disabled>✔ Check In</button>
+                    <button class="btn btn-outline" id="btnCheckOut" onclick="markAttendance('OUT')" disabled style="margin-left:8px;">Check Out</button>
+                </div>
+                <div id="recognitionResult" style="margin-top:18px;display:none;">
+                    <p class="recognized-name" id="recogName"></p>
+                    <p class="recognized-time" id="recogTime"></p>
+                    <span class="match-confidence" id="recogConf"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======== REGISTER TAB ======== -->
+        <div class="tab-content" id="tab-register">
+            <div class="cam-container">
+                <video id="videoFeed2" autoplay muted playsinline></video>
+                <canvas id="overlayCanvas2"></canvas>
+                <div class="cam-msg" id="camMsg2">Position your face in frame</div>
+            </div>
+
+            <div class="register-box">
+                <h2 style="margin-bottom:18px;font-size:1.1rem;color:#1a3a5c;">Register New Person</h2>
+                <div class="form-row">
+                    <div>
+                        <label>Full Name *</label>
+                        <input type="text" id="regName" placeholder="e.g. John Smith">
+                    </div>
+                    <div>
+                        <label>Employee / Roll No.</label>
+                        <input type="text" id="regId" placeholder="e.g. EMP-001">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div>
+                        <label>Department</label>
+                        <select id="regDept">
+                            <option value="">-- Select --</option>
+                            <option>Engineering</option>
+                            <option>Marketing</option>
+                            <option>HR</option>
+                            <option>Finance</option>
+                            <option>Operations</option>
+                            <option>Student</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Phone (optional)</label>
+                        <input type="text" id="regPhone" placeholder="e.g. 9876543210">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="btnCapture" onclick="startCapturing()" style="width:100%;margin-top:5px;" disabled>
+                    📸 Start Capturing Face (5 samples)
+                </button>
+
+                <div class="capture-progress" id="captureProgress" style="display:none;">
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="progressFill"></div>
+                    </div>
+                    <p class="capture-info" id="captureInfo">Capturing... look at camera and move slightly</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======== RECORDS TAB ======== -->
+        <div class="tab-content" id="tab-records">
+            <div class="stats-row" id="statsRow">
+                <div class="stat-card">
+                    <div class="num" id="statToday">0</div>
+                    <div class="lbl">Today's Check-ins</div>
+                </div>
+                <div class="stat-card">
+                    <div class="num" id="statTotal">0</div>
+                    <div class="lbl">Total Records</div>
+                </div>
+                <div class="stat-card">
+                    <div class="num" id="statPeople">0</div>
+                    <div class="lbl">Registered People</div>
+                </div>
+            </div>
+
+            <div class="records-header">
+                <h2>Attendance Records</h2>
+                <div class="filter-row">
+                    <input type="date" id="filterDate" onchange="renderRecords()">
+                    <input type="text" id="filterName" placeholder="Search name..." oninput="renderRecords()">
+                    <button class="btn btn-danger" onclick="clearAllRecords()" style="padding:8px 14px;font-size:0.82rem;">Clear All</button>
+                    <button class="btn btn-outline" onclick="exportCSV()" style="padding:8px 14px;font-size:0.82rem;">Export CSV</button>
+                </div>
+            </div>
+
+            <div class="records-table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>ID</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsBody">
+                    </tbody>
+                </table>
+                <div class="empty-state" id="emptyRecords" style="display:none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    <p>No attendance records yet</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======== PEOPLE TAB ======== -->
+        <div class="tab-content" id="tab-people">
+            <div class="records-header">
+                <h2>Registered People</h2>
+                <button class="btn btn-danger" onclick="clearAllPeople()" style="padding:8px 14px;font-size:0.82rem;">Remove All</button>
+            </div>
+            <div class="people-grid" id="peopleGrid"></div>
+            <div class="empty-state" id="emptyPeople" style="display:none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                <p>No people registered yet. Go to Register tab to add.</p>
+            </div>
+        </div>
+    </div>
+
+<script>
+// ======= GLOBALS =======
+let videoStream = null;
+let modelsLoaded = false;
+let currentDetection = null;
+let recognitionInterval = null;
+let isCapturing = false;
+let capturedDescriptors = [];
+let faceMatcher = null;
+
+const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
+
+// ======= STORAGE HELPERS =======
+function getPeople() {
+    try {
+        let data = JSON.parse(localStorage.getItem('fa_people') || '[]');
+        return data;
+    } catch(e) { return []; }
+}
+
+function savePeople(list) {
+    // Store descriptors as arrays
+    let toStore = list.map(p => ({
+        ...p,
+        descriptors: p.descriptors.map(d => Array.isArray(d) ? d : Array.from(d))
+    }));
+    localStorage.setItem('fa_people', JSON.stringify(toStore));
+}
+
+function getRecords() {
+    try { return JSON.parse(localStorage.getItem('fa_records') || '[]'); }
+    catch(e) { return []; }
+}
+
+function saveRecords(list) {
+    localStorage.setItem('fa_records', JSON.stringify(list));
+}
+
+// ======= TABS =======
+function switchTab(name) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    let btns = document.querySelectorAll('.nav-tabs button');
+    let tabs = ['attendance','register','records','people'];
+    btns[tabs.indexOf(name)].classList.add('active');
+
+    if (name === 'records') renderRecords();
+    if (name === 'people') renderPeople();
+    if (name === 'attendance') startRecognitionLoop();
+    if (name !== 'attendance') stopRecognitionLoop();
+}
+
+// ======= TOAST =======
+function showToast(msg, type) {
+    type = type || 'info';
+    let div = document.createElement('div');
+    div.className = 'toast toast-' + type;
+    div.textContent = msg;
+    document.getElementById('toastContainer').appendChild(div);
+    setTimeout(() => { div.remove(); }, 3500);
+}
+
+// ======= INIT =======
+async function init() {
+    try {
+        document.getElementById('loadingText').textContent = 'Loading face detection model...';
+        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+
+        document.getElementById('loadingText').textContent = 'Loading landmark model...';
+        await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+
+        document.getElementById('loadingText').textContent = 'Loading recognition model...';
+        await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+
+        modelsLoaded = true;
+        document.getElementById('statusDot').classList.add('ready');
+        document.getElementById('statusText').textContent = 'System Ready';
+        document.getElementById('loadingText').textContent = 'Starting camera...';
+
+        await setupCamera();
+        buildFaceMatcher();
+
+        document.getElementById('loadingOverlay').style.display = 'none';
+        document.getElementById('btnCapture').disabled = false;
+        document.getElementById('camMsg').textContent = 'Camera active';
+        document.getElementById('camMsg2').textContent = 'Position face in frame';
+
+        startRecognitionLoop();
+    } catch(err) {
+        console.error(err);
+        document.getElementById('loadingText').textContent = 'Error loading models: ' + err.message;
+        showToast('Failed to load models. Check internet connection.', 'error');
+    }
+}
+
+async function setupCamera() {
+    try {
+        videoStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
+        });
+        let v1 = document.getElementById('videoFeed');
+        let v2 = document.getElementById('videoFeed2');
+        v1.srcObject = videoStream;
+        v2.srcObject = videoStream;
+
+        await new Promise(r => { v1.onloadedmetadata = () => r(); });
+
+        let c1 = document.getElementById('overlayCanvas');
+        let c2 = document.getElementById('overlayCanvas2');
+        c1.width = v1.videoWidth;
+        c1.height = v1.videoHeight;
+        c2.width = v1.videoWidth;
+        c2.height = v1.videoHeight;
+    } catch(err) {
+        showToast('Camera access denied. Please allow camera.', 'error');
+        throw err;
+    }
+}
+
+// ======= FACE MATCHER =======
+function buildFaceMatcher() {
+    let people = getPeople();
+    if (people.length === 0) {
+        faceMatcher = null;
+        return;
+    }
+
+    let labeledDescriptors = [];
+    for (let p of people) {
+        if (p.descriptors && p.descriptors.length > 0) {
+            let descs = p.descriptors.map(d => new Float32Array(d));
+            labeledDescriptors.push(new faceapi.LabeledFaceDescriptors(p.name, descs));
+        }
+    }
+
+    if (labeledDescriptors.length > 0) {
+        faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.52);
+    } else {
+        faceMatcher = null;
+    }
+}
+
+// ======= RECOGNITION LOOP =======
+function startRecognitionLoop() {
+    if (recognitionInterval) return;
+    recognitionInterval = setInterval(async () => {
+        if (!modelsLoaded) return;
+        let video = document.getElementById('videoFeed');
+        if (video.readyState < 2) return;
+
+        let detection = await faceapi
+            .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }))
+            .withFaceLandmarks()
+            .withFaceDescriptor();
+
+        let canvas = document.getElementById('overlayCanvas');
+        let ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (detection) {
+            currentDetection = detection;
+            let box = detection.detection.box;
+            ctx.strokeStyle = '#2ecc71';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(box.x, box.y, box.width, box.height);
+
+            // draw landmarks dots
+            let landmarks = detection.landmarks.positions;
+            ctx.fillStyle = '#2d6a9f';
+            for (let pt of landmarks) {
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (faceMatcher) {
+                let bestMatch = faceMatcher.findBestMatch(detection.descriptor);
+                if (bestMatch.label !== 'unknown') {
+                    let dist = bestMatch.distance;
+                    let conf = Math.round((1 - dist) * 100);
+                    document.getElementById('recogName').textContent = bestMatch.label;
+                    document.getElementById('recogTime').textContent = new Date().toLocaleTimeString();
+                    let confEl = document.getElementById('recogConf');
+                    confEl.textContent = conf + '% match';
+                    confEl.className = 'match-confidence ' + (conf > 75 ? 'high' : conf > 55 ? 'medium' : 'low');
+                    document.getElementById('recognitionResult').style.display = 'block';
+                    document.getElementById('btnCheckIn').disabled = false;
+                    document.getElementById('btnCheckOut').disabled = false;
+
+                    // label on video
+                    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                    ctx.fillRect(box.x, box.y - 28, box.width, 28);
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '14px Segoe UI';
+                    ctx.fillText(bestMatch.label + ' (' + conf + '%)', box.x + 6, box.y - 8);
+
+                    document.getElementById('camMsg').textContent = 'Recognized: ' + bestMatch.label;
+                } else {
+                    document.getElementById('camMsg').textContent = 'Face detected - not recognized';
+                    document.getElementById('recognitionResult').style.display = 'none';
+                    document.getElementById('btnCheckIn').disabled = true;
+                    document.getElementById('btnCheckOut').disabled = true;
+                }
+            } else {
+                document.getElementById('camMsg').textContent = 'Face detected (no people registered)';
+                document.getElementById('btnCheckIn').disabled = true;
+                document.getElementById('btnCheckOut').disabled = true;
+            }
+        } else {
+            currentDetection = null;
+            document.getElementById('camMsg').textContent = 'No face detected';
+            document.getElementById('btnCheckIn').disabled = true;
+            document.getElementById('btnCheckOut').disabled = true;
+        }
+    }, 400);
+}
+
+function stopRecognitionLoop() {
+    if (recognitionInterval) {
+        clearInterval(recognitionInterval);
+        recognitionInterval = null;
+    }
+}
+
+// ======= MARK ATTENDANCE =======
+function markAttendance(type) {
+    let name = document.getElementById('recogName').textContent;
+    if (!name) { showToast('No person recognized', 'error'); return; }
+
+    let people = getPeople();
+    let person = people.find(p => p.name === name);
+
+    let now = new Date();
+    let record = {
+        name: name,
+        empId: person ? person.empId : '',
+        dept: person ? person.dept : '',
+        date: now.toLocaleDateString('en-CA'),
+        time: now.toLocaleTimeString(),
+        timestamp: now.getTime(),
+        type: type
+    };
+
+    // check duplicate within 2 minutes
+    let records = getRecords();
+    let recent = records.find(r => r.name === name && r.type === type && (now.getTime() - r.timestamp) < 120000);
+    if (recent) {
+        showToast(name + ' already checked ' + type.toLowerCase() + ' just now', 'error');
+        return;
+    }
+
+    records.unshift(record);
+    saveRecords(records);
+    showToast(name + ' checked ' + type.toLowerCase() + ' at ' + record.time, 'success');
+}
+
+// ======= REGISTER - CAPTURE =======
+async function startCapturing() {
+    let name = document.getElementById('regName').value.trim();
+    if (!name) {
+        showToast('Please enter a name first', 'error');
+        return;
+    }
+
+    // check if name exists
+    let people = getPeople();
+    if (people.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+        showToast('A person with this name already exists', 'error');
+        return;
+    }
+
+    isCapturing = true;
+    capturedDescriptors = [];
+    document.getElementById('captureProgress').style.display = 'block';
+    document.getElementById('btnCapture').disabled = true;
+    document.getElementById('btnCapture').textContent = 'Capturing...';
+    document.getElementById('progressFill').style.width = '0%';
+
+    let needed = 5;
+    let attempts = 0;
+    let maxAttempts = 40;
+
+    let captureLoop = setInterval(async () => {
+        if (capturedDescriptors.length >= needed || attempts >= maxAttempts) {
+            clearInterval(captureLoop);
+            finishCapture();
+            return;
+        }
+        attempts++;
+
+        let video = document.getElementById('videoFeed2');
+        if (video.readyState < 2) return;
+
+        let det = await faceapi
+            .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 }))
+            .withFaceLandmarks()
+            .withFaceDescriptor();
+
+        // draw on canvas2
+        let canvas = document.getElementById('overlayCanvas2');
+        let ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (det) {
+            let box = det.detection.box;
+            ctx.strokeStyle = '#27ae60';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(box.x, box.y, box.width, box.height);
+
+            capturedDescriptors.push(Array.from(det.descriptor));
+            let pct = Math.round((capturedDescriptors.length / needed) * 100);
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('captureInfo').textContent =
+                'Captured ' + capturedDescriptors.length + ' of ' + needed + ' - move your head slightly';
+            document.getElementById('camMsg2').textContent = 'Capturing... ' + capturedDescriptors.length + '/' + needed;
+        } else {
+            document.getElementById('camMsg2').textContent = 'No face found, keep looking at camera';
+        }
+    }, 600);
+}
+
+function finishCapture() {
+    isCapturing = false;
+    let name = document.getElementById('regName').value.trim();
+    let empId = document.getElementById('regId').value.trim();
+    let dept = document.getElementById('regDept').value;
+    let phone = document.getElementById('regPhone').value.trim();
+
+    if (capturedDescriptors.length < 3) {
+        showToast('Could not capture enough face data. Try again with better lighting.', 'error');
+        resetRegisterForm();
+        return;
+    }
+
+    // capture a snapshot for avatar
+    let video = document.getElementById('videoFeed2');
+    let snapCanvas = document.createElement('canvas');
+    snapCanvas.width = 120; snapCanvas.height = 120;
+    let sctx = snapCanvas.getContext('2d');
+    let vw = video.videoWidth, vh = video.videoHeight;
+    let size = Math.min(vw, vh);
+    sctx.drawImage(video, (vw - size) / 2, (vh - size) / 2, size, size, 0, 0, 120, 120);
+    let avatar = snapCanvas.toDataURL('image/jpeg', 0.7);
+
+    let person = {
+        name: name,
+        empId: empId || 'N/A',
+        dept: dept || 'N/A',
+        phone: phone || 'N/A',
+        avatar: avatar,
+        descriptors: capturedDescriptors,
+        registeredAt: new Date().toLocaleString()
+    };
+
+    let people = getPeople();
+    people.push(person);
+    savePeople(people);
+    buildFaceMatcher();
+
+    showToast(name + ' registered successfully with ' + capturedDescriptors.length + ' face samples!', 'success');
+    resetRegisterForm();
+}
+
+function resetRegisterForm() {
+    document.getElementById('regName').value = '';
+    document.getElementById('regId').value = '';
+    document.getElementById('regDept').value = '';
+    document.getElementById('regPhone').value = '';
+    document.getElementById('captureProgress').style.display = 'none';
+    document.getElementById('btnCapture').disabled = false;
+    document.getElementById('btnCapture').textContent = '📸 Start Capturing Face (5 samples)';
+    document.getElementById('camMsg2').textContent = 'Position face in frame';
+    capturedDescriptors = [];
+}
+
+// ======= RENDER RECORDS =======
+function renderRecords() {
+    let records = getRecords();
+    let filterDate = document.getElementById('filterDate').value;
+    let filterName = document.getElementById('filterName').value.trim().toLowerCase();
+
+    let filtered = records;
+    if (filterDate) {
+        filtered = filtered.filter(r => r.date === filterDate);
+    }
+    if (filterName) {
+        filtered = filtered.filter(r => r.name.toLowerCase().includes(filterName));
+    }
+
+    let tbody = document.getElementById('recordsBody');
+    tbody.innerHTML = '';
+
+    if (filtered.length === 0) {
+        document.getElementById('emptyRecords').style.display = 'block';
+    } else {
+        document.getElementById('emptyRecords').style.display = 'none';
+    }
+
+    filtered.forEach((r, i) => {
+        let tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + (i + 1) + '</td>'
+            + '<td><strong>' + r.name + '</strong></td>'
+            + '<td>' + (r.empId || 'N/A') + '</td>'
+            + '<td>' + r.date + '</td>'
+            + '<td>' + r.time + '</td>'
+            + '<td><span class="badge ' + (r.type === 'IN' ? 'badge-in' : 'badge-out') + '">' + r.type + '</span></td>';
+        tbody.appendChild(tr);
+    });
+
+    // stats
+    let today = new Date().toLocaleDateString('en-CA');
+    let todayRecords = records.filter(r => r.date === today && r.type === 'IN');
+    document.getElementById('statToday').textContent = todayRecords.length;
+    document.getElementById('statTotal').textContent = records.length;
+    document.getElementById('statPeople').textContent = getPeople().length;
+}
+
+// ======= RENDER PEOPLE =======
+function renderPeople() {
+    let people = getPeople();
+    let grid = document.getElementById('peopleGrid');
+    grid.innerHTML = '';
+
+    if (people.length === 0) {
+        document.getElementById('emptyPeople').style.display = 'block';
+    } else {
+        document.getElementById('emptyPeople').style.display = 'none';
+    }
+
+    people.forEach((p, idx) => {
+        let card = document.createElement('div');
+        card.className = 'person-card';
+        card.innerHTML = '<button class="delete-btn" onclick="deletePerson(' + idx + ')" title="Remove">✕</button>'
+            + '<img class="avatar" src="' + (p.avatar || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect fill=%22%23ddd%22 width=%22100%22 height=%22100%22/><text x=%2250%22 y=%2260%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2240%22>' + p.name.charAt(0) + '</text></svg>') + '" alt="' + p.name + '">'
+            + '<h3>' + p.name + '</h3>'
+            + '<p class="meta">' + (p.empId || '') + ' · ' + (p.dept || '') + '</p>'
+            + '<p class="meta" style="margin-top:4px;">' + p.descriptors.length + ' face samples</p>'
+            + '<p class="meta" style="font-size:0.72rem;margin-top:3px;">Registered: ' + (p.registeredAt || 'N/A') + '</p>';
+        grid.appendChild(card);
+    });
+}
+
+function deletePerson(idx) {
+    if (!confirm('Remove this person? Their attendance records will remain.')) return;
+    let people = getPeople();
+    let name = people[idx].name;
+    people.splice(idx, 1);
+    savePeople(people);
+    buildFaceMatcher();
+    renderPeople();
+    showToast(name + ' removed', 'info');
+}
+
+function clearAllRecords() {
+    if (!confirm('Delete ALL attendance records? This cannot be undone.')) return;
+    saveRecords([]);
+    renderRecords();
+    showToast('All records cleared', 'info');
+}
+
+function clearAllPeople() {
+    if (!confirm('Remove ALL registered people? This cannot be undone.')) return;
+    savePeople([]);
+    buildFaceMatcher();
+    renderPeople();
+    showToast('All people removed', 'info');
+}
+
+function exportCSV() {
+    let records = getRecords();
+    if (records.length === 0) {
+        showToast('No records to export', 'error');
+        return;
+    }
+    let csv = 'Name,Employee ID,Department,Date,Time,Type\n';
+    records.forEach(r => {
+        csv += '"' + r.name + '","' + (r.empId||'') + '","' + (r.dept||'') + '","' + r.date + '","' + r.time + '","' + r.type + '"\n';
+    });
+    let blob = new Blob([csv], { type: 'text/csv' });
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'attendance_' + new Date().toLocaleDateString('en-CA') + '.csv';
+    a.click();
+    showToast('CSV exported!', 'success');
+}
+
+// ======= INIT ON LOAD =======
+window.addEventListener('load', () => {
+    // set today's date as default filter
+    document.getElementById('filterDate').value = new Date().toLocaleDateString('en-CA');
+    init();
+});
+</script>
+</body>
+</html>

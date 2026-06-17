@@ -1,0 +1,2745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Library Management System</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6c5ce7;
+            --primary-dark: #5a4bd1;
+            --primary-light: #a29bfe;
+            --secondary: #00cec9;
+            --accent: #fd79a8;
+            --danger: #d63031;
+            --danger-light: #ff7675;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --dark: #2d3436;
+            --dark2: #1e272e;
+            --gray: #636e72;
+            --light-gray: #b2bec3;
+            --lighter-gray: #dfe6e9;
+            --white: #ffffff;
+            --bg: #f8f9fd;
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            --card-shadow-hover: 0 20px 40px rgba(0,0,0,0.15);
+            --transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ====== AUTH PAGES ====== */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 50%, #fd79a8 100%);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-container::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            top: -200px;
+            right: -200px;
+        }
+
+        .auth-container::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            bottom: -100px;
+            left: -100px;
+        }
+
+        .auth-box {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 50px 40px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-box h1 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .auth-box .subtitle {
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 35px;
+            font-size: 15px;
+        }
+
+        .auth-box .logo-icon {
+            text-align: center;
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--dark);
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--lighter-gray);
+            border-radius: 12px;
+            font-size: 15px;
+            transition: var(--transition);
+            background: var(--white);
+            color: var(--dark);
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--lighter-gray);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: var(--light-gray);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #00a884);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 184, 148, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #c0392b);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(214, 48, 49, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #f0b429);
+            color: var(--dark);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), #e84393);
+            color: white;
+        }
+
+        .btn-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(253, 121, 168, 0.4);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        .btn-icon {
+            padding: 10px;
+            border-radius: 10px;
+            width: 40px;
+            height: 40px;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 25px;
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .auth-switch a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .auth-switch a:hover {
+            text-decoration: underline;
+        }
+
+        .error-msg {
+            background: #ffe0e0;
+            color: var(--danger);
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            border: 1px solid #ffb3b3;
+        }
+
+        .success-msg {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            border: 1px solid #c3e6cb;
+        }
+
+        /* ====== DASHBOARD LAYOUT ====== */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 270px;
+            background: linear-gradient(180deg, var(--dark2) 0%, #2d3436 100%);
+            color: white;
+            padding: 0;
+            z-index: 100;
+            transition: var(--transition);
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 28px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-header .logo {
+            font-size: 36px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .sidebar-header h2 span {
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--primary-light);
+            display: block;
+        }
+
+        .sidebar-nav {
+            padding: 20px 15px;
+        }
+
+        .sidebar-nav .nav-section {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--gray);
+            padding: 15px 10px 8px;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+        }
+
+        .nav-item .nav-icon {
+            font-size: 20px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--accent);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .main-content {
+            margin-left: 270px;
+            min-height: 100vh;
+        }
+
+        /* ====== TOP BAR ====== */
+        .topbar {
+            background: var(--white);
+            padding: 16px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.04);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-left h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .topbar-left p {
+            font-size: 13px;
+            color: var(--gray);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: var(--bg);
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .btn-logout {
+            background: none;
+            border: 2px solid var(--danger-light);
+            color: var(--danger);
+            padding: 8px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: var(--transition);
+        }
+
+        .btn-logout:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* ====== PAGE CONTENT ====== */
+        .page-content {
+            padding: 30px 35px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ====== STAT CARDS ====== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-shadow-hover);
+        }
+
+        .stat-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.purple { background: rgba(108,92,231,0.12); color: var(--primary); }
+        .stat-icon.green { background: rgba(0,184,148,0.12); color: var(--success); }
+        .stat-icon.pink { background: rgba(253,121,168,0.12); color: var(--accent); }
+        .stat-icon.blue { background: rgba(0,206,201,0.12); color: var(--secondary); }
+
+        .stat-info h3 {
+            font-size: 30px;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .stat-info p {
+            font-size: 13px;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        /* ====== CARDS & TABLES ====== */
+        .card {
+            background: var(--white);
+            border-radius: 18px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .card-header {
+            padding: 22px 28px;
+            border-bottom: 1px solid var(--lighter-gray);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .card-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-body {
+            padding: 28px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: var(--bg);
+            padding: 14px 18px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gray);
+            font-weight: 700;
+            border-bottom: 2px solid var(--lighter-gray);
+        }
+
+        tbody td {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--lighter-gray);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: var(--transition);
+        }
+
+        tbody tr:hover {
+            background: rgba(108,92,231,0.03);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .status-available {
+            background: rgba(0,184,148,0.12);
+            color: var(--success);
+        }
+
+        .status-issued {
+            background: rgba(253,121,168,0.12);
+            color: var(--accent);
+        }
+
+        .status-returned {
+            background: rgba(0,206,201,0.12);
+            color: var(--secondary);
+        }
+
+        .status-overdue {
+            background: rgba(214,48,49,0.12);
+            color: var(--danger);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* ====== MODAL ====== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--white);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 550px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            padding: 24px 28px;
+            border-bottom: 1px solid var(--lighter-gray);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: var(--bg);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 28px;
+        }
+
+        .modal-footer {
+            padding: 18px 28px;
+            border-top: 1px solid var(--lighter-gray);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        /* ====== QR CARD ====== */
+        .qr-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .qr-card {
+            background: linear-gradient(135deg, var(--white), #f5f3ff);
+            border: 2px solid var(--lighter-gray);
+            border-radius: 18px;
+            padding: 28px;
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .qr-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .qr-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-shadow-hover);
+            border-color: var(--primary-light);
+        }
+
+        .qr-card .member-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--dark);
+        }
+
+        .qr-card .member-id {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 18px;
+        }
+
+        .qr-code-container {
+            display: inline-block;
+            padding: 15px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 18px;
+        }
+
+        .qr-card .card-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        /* ====== SEARCH & FILTER ====== */
+        .search-bar {
+            position: relative;
+            max-width: 350px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 18px 12px 45px;
+            border: 2px solid var(--lighter-gray);
+            border-radius: 12px;
+            font-size: 14px;
+            transition: var(--transition);
+            background: var(--white);
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108,92,231,0.1);
+        }
+
+        .search-bar .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: var(--gray);
+        }
+
+        /* ====== FORM GRID ====== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-grid .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* ====== BOOK CARD VIEW ====== */
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 22px;
+        }
+
+        .book-card {
+            background: var(--white);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-shadow-hover);
+        }
+
+        .book-card-color {
+            height: 8px;
+        }
+
+        .book-card-body {
+            padding: 22px;
+        }
+
+        .book-card-body h4 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--dark);
+            line-height: 1.3;
+        }
+
+        .book-card-body .book-author {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 14px;
+        }
+
+        .book-detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            font-size: 13px;
+        }
+
+        .book-detail-row span:first-child {
+            color: var(--gray);
+        }
+
+        .book-detail-row span:last-child {
+            font-weight: 600;
+        }
+
+        .book-card-footer {
+            padding: 16px 22px;
+            border-top: 1px solid var(--lighter-gray);
+            display: flex;
+            gap: 8px;
+        }
+
+        .book-card-footer .btn {
+            flex: 1;
+            font-size: 12px;
+            padding: 10px;
+        }
+
+        /* ====== ISSUE BOOK SECTION ====== */
+        .issue-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+        }
+
+        .scan-area {
+            background: linear-gradient(135deg, #f5f3ff, #fce4ec);
+            border: 3px dashed var(--primary-light);
+            border-radius: 18px;
+            padding: 40px;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .scan-area:hover {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, #ede9ff, #fce4ec);
+        }
+
+        .scan-area .scan-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .scan-area h4 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .scan-area p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        /* ====== EMPTY STATE ====== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 70px;
+            margin-bottom: 18px;
+            opacity: 0.5;
+        }
+
+        .empty-state h4 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* ====== TOAST NOTIFICATION ====== */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 16px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: toastIn 0.4s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-width: 300px;
+        }
+
+        .toast.success { background: linear-gradient(135deg, var(--success), #00a884); }
+        .toast.error { background: linear-gradient(135deg, var(--danger), #c0392b); }
+        .toast.info { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+        .toast.warning { background: linear-gradient(135deg, #f39c12, #e67e22); }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(100px); }
+        }
+
+        /* ====== HAMBURGER (MOBILE) ====== */
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        /* ====== RECENT ACTIVITY ====== */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--lighter-gray);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.issue { background: rgba(253,121,168,0.12); }
+        .activity-icon.return { background: rgba(0,184,148,0.12); }
+        .activity-icon.add { background: rgba(108,92,231,0.12); }
+
+        .activity-text {
+            flex: 1;
+        }
+
+        .activity-text p {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .activity-text span {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        /* ====== PRINT STYLES ====== */
+        .print-card-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .hamburger {
+                display: block;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+            .issue-section {
+                grid-template-columns: 1fr;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .page-content {
+                padding: 20px 15px;
+            }
+            .topbar {
+                padding: 12px 15px;
+            }
+            .auth-box {
+                padding: 35px 25px;
+            }
+            .qr-cards-grid {
+                grid-template-columns: 1fr;
+            }
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ====== SCROLLBAR ====== */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--light-gray);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray);
+        }
+
+        /* ====== MISC ====== */
+        .text-center { text-align: center; }
+        .mt-2 { margin-top: 20px; }
+        .mb-2 { margin-bottom: 20px; }
+        .flex-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .book-color-1 { background: linear-gradient(90deg, #6c5ce7, #a29bfe); }
+        .book-color-2 { background: linear-gradient(90deg, #fd79a8, #e84393); }
+        .book-color-3 { background: linear-gradient(90deg, #00cec9, #00b894); }
+        .book-color-4 { background: linear-gradient(90deg, #fdcb6e, #f39c12); }
+        .book-color-5 { background: linear-gradient(90deg, #d63031, #e17055); }
+        .book-color-6 { background: linear-gradient(90deg, #0984e3, #74b9ff); }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 99;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ==================== AUTH SECTION ==================== -->
+    <!-- LOGIN PAGE -->
+    <div class="auth-container" id="loginPage">
+        <div class="auth-box">
+            <div class="logo-icon">📚</div>
+            <h1>Welcome Back</h1>
+            <p class="subtitle">Sign in to Library Management System</p>
+            <div class="error-msg" id="loginError"></div>
+            <div class="success-msg" id="loginSuccess"></div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>📧 Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label>🔒 Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">🚀 Sign In</button>
+            </form>
+            <p class="auth-switch">
+                Don't have an account? <a onclick="showSignup()">Sign Up</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- SIGNUP PAGE -->
+    <div class="auth-container" id="signupPage" style="display:none;">
+        <div class="auth-box">
+            <div class="logo-icon">📚</div>
+            <h1>Create Account</h1>
+            <p class="subtitle">Register for Library Management System</p>
+            <div class="error-msg" id="signupError"></div>
+            <form id="signupForm" onsubmit="handleSignup(event)">
+                <div class="form-group">
+                    <label>👤 Full Name</label>
+                    <input type="text" id="signupName" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label>📧 Email Address</label>
+                    <input type="email" id="signupEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label>🔒 Password</label>
+                    <input type="password" id="signupPassword" placeholder="Create a password (min 6 chars)" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label>🔒 Confirm Password</label>
+                    <input type="password" id="signupConfirm" placeholder="Confirm your password" required>
+                </div>
+                <div class="form-group">
+                    <label>🎭 Role</label>
+                    <select id="signupRole">
+                        <option value="librarian">Librarian</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">✨ Create Account</button>
+            </form>
+            <p class="auth-switch">
+                Already have an account? <a onclick="showLogin()">Sign In</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP ==================== -->
+    <div class="app-container" id="appContainer">
+        <!-- Sidebar Overlay (Mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span class="logo">📚</span>
+                <h2>LibraryMS <span>Management System</span></h2>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">Main</div>
+                <div class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+                    <span class="nav-icon">📊</span> Dashboard
+                </div>
+                <div class="nav-section">Management</div>
+                <div class="nav-item" data-page="books" onclick="navigateTo('books')">
+                    <span class="nav-icon">📖</span> Books
+                    <span class="badge" id="bookCount">0</span>
+                </div>
+                <div class="nav-item" data-page="members" onclick="navigateTo('members')">
+                    <span class="nav-icon">👥</span> Members
+                    <span class="badge" id="memberCount">0</span>
+                </div>
+                <div class="nav-section">Operations</div>
+                <div class="nav-item" data-page="issue" onclick="navigateTo('issue')">
+                    <span class="nav-icon">📤</span> Issue Book
+                </div>
+                <div class="nav-item" data-page="return" onclick="navigateTo('return')">
+                    <span class="nav-icon">📥</span> Return Book
+                </div>
+                <div class="nav-item" data-page="issued" onclick="navigateTo('issued')">
+                    <span class="nav-icon">📋</span> Issued Books
+                    <span class="badge" id="issuedCount">0</span>
+                </div>
+                <div class="nav-section">QR System</div>
+                <div class="nav-item" data-page="qrcards" onclick="navigateTo('qrcards')">
+                    <span class="nav-icon">🎫</span> QR Cards
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div style="display:flex;align-items:center;gap:15px;">
+                    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                    <div class="topbar-left">
+                        <h2 id="pageTitle">Dashboard</h2>
+                        <p id="pageSubtitle">Welcome back! Here's your library overview</p>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar">A</div>
+                        <div>
+                            <div class="user-name" id="userName">Admin</div>
+                            <div class="user-role" id="userRole">Administrator</div>
+                        </div>
+                    </div>
+                    <button class="btn-logout" onclick="handleLogout()">🚪 Logout</button>
+                </div>
+            </header>
+
+            <div class="page-content">
+
+                <!-- ====== DASHBOARD PAGE ====== -->
+                <div class="page active" id="page-dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon purple">📖</div>
+                            <div class="stat-info">
+                                <h3 id="statTotalBooks">0</h3>
+                                <p>Total Books</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon green">👥</div>
+                            <div class="stat-info">
+                                <h3 id="statTotalMembers">0</h3>
+                                <p>Total Members</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon pink">📤</div>
+                            <div class="stat-info">
+                                <h3 id="statIssuedBooks">0</h3>
+                                <p>Books Issued</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon blue">📗</div>
+                            <div class="stat-info">
+                                <h3 id="statAvailableBooks">0</h3>
+                                <p>Available Books</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📋 Recent Activity</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="activity-list" id="activityList">
+                                    <div class="empty-state">
+                                        <p>No recent activity</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>⚠️ Currently Issued</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="currentlyIssuedList">
+                                    <div class="empty-state">
+                                        <p>No books currently issued</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ====== BOOKS PAGE ====== -->
+                <div class="page" id="page-books">
+                    <div class="flex-between mb-2">
+                        <div class="search-bar">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="bookSearch" placeholder="Search books..." oninput="renderBooks()">
+                        </div>
+                        <div style="display:flex;gap:10px;">
+                            <button class="btn btn-primary" onclick="openModal('addBookModal')">➕ Add Book</button>
+                        </div>
+                    </div>
+                    <div class="books-grid" id="booksGrid">
+                        <div class="empty-state" style="grid-column:1/-1;">
+                            <div class="empty-icon">📚</div>
+                            <h4>No Books Yet</h4>
+                            <p>Start by adding your first book to the library</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ====== MEMBERS PAGE ====== -->
+                <div class="page" id="page-members">
+                    <div class="flex-between mb-2">
+                        <div class="search-bar">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="memberSearch" placeholder="Search members..." oninput="renderMembers()">
+                        </div>
+                        <button class="btn btn-primary" onclick="openModal('addMemberModal')">➕ Add Member</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Member ID</th>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Phone</th>
+                                            <th>Books Issued</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="membersTableBody">
+                                        <tr>
+                                            <td colspan="6">
+                                                <div class="empty-state">
+                                                    <div class="empty-icon">👥</div>
+                                                    <h4>No Members Yet</h4>
+                                                    <p>Add members to start issuing books</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ====== ISSUE BOOK PAGE ====== -->
+                <div class="page" id="page-issue">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📤 Issue a Book</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="issue-section">
+                                <div>
+                                    <div class="scan-area" onclick="document.getElementById('issueMemberId').focus()">
+                                        <div class="scan-icon">📱</div>
+                                        <h4>Scan QR Code or Enter ID</h4>
+                                        <p>Scan the member's QR card or manually enter their ID</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <form onsubmit="handleIssueBook(event)">
+                                        <div class="form-group">
+                                            <label>👤 Member ID</label>
+                                            <input type="text" id="issueMemberId" placeholder="Enter or scan member ID" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>📖 Select Book</label>
+                                            <select id="issueBookId" required>
+                                                <option value="">-- Select a Book --</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>📅 Issue Date</label>
+                                            <input type="date" id="issueDate" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>📅 Due Date</label>
+                                            <input type="date" id="dueDate" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-success" style="width:100%;">📤 Issue Book</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ====== RETURN BOOK PAGE ====== -->
+                <div class="page" id="page-return">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📥 Return a Book</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="issue-section">
+                                <div>
+                                    <div class="scan-area" onclick="document.getElementById('returnTransactionId').focus()">
+                                        <div class="scan-icon">📱</div>
+                                        <h4>Scan QR Code or Enter ID</h4>
+                                        <p>Scan the member's QR card or enter the transaction ID</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <form onsubmit="handleReturnBook(event)">
+                                        <div class="form-group">
+                                            <label>🔖 Select Issued Book</label>
+                                            <select id="returnTransactionId" required>
+                                                <option value="">-- Select Issued Book --</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>📅 Return Date</label>
+                                            <input type="date" id="returnDate" required>
+                                        </div>
+                                        <div id="returnDetails" style="display:none;" class="mt-2">
+                                            <div class="card" style="background:var(--bg);box-shadow:none;">
+                                                <div class="card-body" id="returnDetailsContent"></div>
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="btn btn-accent mt-2" style="width:100%;">📥 Return Book</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ====== ISSUED BOOKS PAGE ====== -->
+                <div class="page" id="page-issued">
+                    <div class="flex-between mb-2">
+                        <div class="search-bar">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="issuedSearch" placeholder="Search issued books..." oninput="renderIssuedBooks()">
+                        </div>
+                        <div style="display:flex;gap:10px;">
+                            <select id="issuedFilter" onchange="renderIssuedBooks()" style="padding:10px 15px;border:2px solid var(--lighter-gray);border-radius:12px;font-size:14px;">
+                                <option value="all">All Records</option>
+                                <option value="issued">Currently Issued</option>
+                                <option value="returned">Returned</option>
+                                <option value="overdue">Overdue</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Book</th>
+                                            <th>Member</th>
+                                            <th>Issue Date</th>
+                                            <th>Due Date</th>
+                                            <th>Return Date</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="issuedTableBody">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ====== QR CARDS PAGE ====== -->
+                <div class="page" id="page-qrcards">
+                    <div class="flex-between mb-2">
+                        <h3>🎫 Member QR Cards</h3>
+                        <button class="btn btn-primary" onclick="openModal('addMemberModal')">➕ Add Member</button>
+                    </div>
+                    <div class="qr-cards-grid" id="qrCardsGrid">
+                        <div class="empty-state" style="grid-column:1/-1;">
+                            <div class="empty-icon">🎫</div>
+                            <h4>No QR Cards</h4>
+                            <p>Add members to generate their QR cards for issuing books</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Add Book Modal -->
+    <div class="modal-overlay" id="addBookModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>📖 Add New Book</h3>
+                <button class="modal-close" onclick="closeModal('addBookModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="addBookForm" onsubmit="handleAddBook(event)">
+                    <div class="form-grid">
+                        <div class="full-width">
+                            <div class="form-group">
+                                <label>📕 Book Title</label>
+                                <input type="text" id="bookTitle" placeholder="Enter book title" required>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>✍️ Author</label>
+                                <input type="text" id="bookAuthor" placeholder="Author name" required>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>🔢 ISBN</label>
+                                <input type="text" id="bookISBN" placeholder="ISBN number" required>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>📂 Category</label>
+                                <select id="bookCategory" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Fiction">Fiction</option>
+                                    <option value="Non-Fiction">Non-Fiction</option>
+                                    <option value="Science">Science</option>
+                                    <option value="Technology">Technology</option>
+                                    <option value="History">History</option>
+                                    <option value="Biography">Biography</option>
+                                    <option value="Literature">Literature</option>
+                                    <option value="Philosophy">Philosophy</option>
+                                    <option value="Self-Help">Self-Help</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>📦 Quantity</label>
+                                <input type="number" id="bookQuantity" placeholder="Number of copies" min="1" value="1" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="padding:18px 0 0; border:none;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('addBookModal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">📖 Add Book</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Book Modal -->
+    <div class="modal-overlay" id="editBookModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>✏️ Edit Book</h3>
+                <button class="modal-close" onclick="closeModal('editBookModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="editBookForm" onsubmit="handleEditBook(event)">
+                    <input type="hidden" id="editBookId">
+                    <div class="form-grid">
+                        <div class="full-width">
+                            <div class="form-group">
+                                <label>📕 Book Title</label>
+                                <input type="text" id="editBookTitle" placeholder="Enter book title" required>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>✍️ Author</label>
+                                <input type="text" id="editBookAuthor" placeholder="Author name" required>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>🔢 ISBN</label>
+                                <input type="text" id="editBookISBN" placeholder="ISBN number" required>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>📂 Category</label>
+                                <select id="editBookCategory" required>
+                                    <option value="Fiction">Fiction</option>
+                                    <option value="Non-Fiction">Non-Fiction</option>
+                                    <option value="Science">Science</option>
+                                    <option value="Technology">Technology</option>
+                                    <option value="History">History</option>
+                                    <option value="Biography">Biography</option>
+                                    <option value="Literature">Literature</option>
+                                    <option value="Philosophy">Philosophy</option>
+                                    <option value="Self-Help">Self-Help</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>📦 Quantity</label>
+                                <input type="number" id="editBookQuantity" min="1" value="1" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="padding:18px 0 0; border:none;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('editBookModal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div class="modal-overlay" id="addMemberModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>👤 Add New Member</h3>
+                <button class="modal-close" onclick="closeModal('addMemberModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="addMemberForm" onsubmit="handleAddMember(event)">
+                    <div class="form-grid">
+                        <div class="full-width">
+                            <div class="form-group">
+                                <label>👤 Full Name</label>
+                                <input type="text" id="memberName" placeholder="Enter member's full name" required>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>📧 Email</label>
+                                <input type="email" id="memberEmail" placeholder="Email address" required>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>📱 Phone</label>
+                                <input type="tel" id="memberPhone" placeholder="Phone number" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="padding:18px 0 0; border:none;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('addMemberModal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">👤 Add Member</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View QR Modal -->
+    <div class="modal-overlay" id="viewQRModal">
+        <div class="modal" style="max-width:420px;">
+            <div class="modal-header">
+                <h3>🎫 Member QR Card</h3>
+                <button class="modal-close" onclick="closeModal('viewQRModal')">✕</button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="modalQRContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Details Modal -->
+    <div class="modal-overlay" id="bookDetailsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>📖 Book Details</h3>
+                <button class="modal-close" onclick="closeModal('bookDetailsModal')">✕</button>
+            </div>
+            <div class="modal-body" id="bookDetailsContent">
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // ====== DATA MANAGEMENT ======
+        function getData(key) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function setData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        function generateId() {
+            return 'ID' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substr(2, 4).toUpperCase();
+        }
+
+        function generateMemberId() {
+            return 'MEM' + String(getData('members').length + 1).padStart(4, '0');
+        }
+
+        function generateBookId() {
+            return 'BK' + String(getData('books').length + 1).padStart(4, '0');
+        }
+
+        // ====== TOAST NOTIFICATIONS ======
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+            toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'toastOut 0.4s ease forwards';
+                setTimeout(() => toast.remove(), 400);
+            }, 3500);
+        }
+
+        // ====== AUTH FUNCTIONS ======
+        function showLogin() {
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('signupPage').style.display = 'none';
+        }
+
+        function showSignup() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('signupPage').style.display = 'flex';
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const confirm = document.getElementById('signupConfirm').value;
+            const role = document.getElementById('signupRole').value;
+            const errorEl = document.getElementById('signupError');
+
+            if (password !== confirm) {
+                errorEl.textContent = 'Passwords do not match!';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            let users = getData('users');
+            if (users.find(u => u.email === email)) {
+                errorEl.textContent = 'Email already registered!';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            users.push({
+                id: generateId(),
+                name,
+                email,
+                password: btoa(password), // Basic encoding
+                role,
+                createdAt: new Date().toISOString()
+            });
+            setData('users', users);
+
+            errorEl.style.display = 'none';
+            document.getElementById('signupForm').reset();
+
+            const successEl = document.getElementById('loginSuccess');
+            successEl.textContent = 'Account created successfully! Please sign in.';
+            successEl.style.display = 'block';
+            showLogin();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+
+            let users = getData('users');
+
+            // Create default admin if no users exist
+            if (users.length === 0) {
+                users.push({
+                    id: generateId(),
+                    name: 'Admin',
+                    email: 'admin@library.com',
+                    password: btoa('admin123'),
+                    role: 'admin',
+                    createdAt: new Date().toISOString()
+                });
+                setData('users', users);
+            }
+
+            const user = users.find(u => u.email === email && atob(u.password) === password);
+            if (!user) {
+                errorEl.textContent = 'Invalid email or password!';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            errorEl.style.display = 'none';
+            document.getElementById('loginSuccess').style.display = 'none';
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            enterApp(user);
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('currentUser');
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('loginForm').reset();
+            showToast('Logged out successfully', 'info');
+        }
+
+        function enterApp(user) {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('signupPage').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userRole').textContent = user.role === 'admin' ? 'Administrator' : 'Librarian';
+            document.getElementById('userAvatar').textContent = user.name.charAt(0).toUpperCase();
+
+            initializeSampleData();
+            navigateTo('dashboard');
+            updateAllCounts();
+            showToast(`Welcome back, ${user.name}!`, 'success');
+        }
+
+        // ====== SAMPLE DATA ======
+        function initializeSampleData() {
+            if (getData('books').length === 0) {
+                const sampleBooks = [
+                    { id: 'BK0001', title: 'To Kill a Mockingbird', author: 'Harper Lee', isbn: '978-0061120084', category: 'Fiction', quantity: 5, available: 5, addedDate: '2024-01-10' },
+                    { id: 'BK0002', title: 'A Brief History of Time', author: 'Stephen Hawking', isbn: '978-0553380163', category: 'Science', quantity: 3, available: 3, addedDate: '2024-01-12' },
+                    { id: 'BK0003', title: 'Clean Code', author: 'Robert C. Martin', isbn: '978-0132350884', category: 'Technology', quantity: 4, available: 4, addedDate: '2024-01-15' },
+                    { id: 'BK0004', title: '1984', author: 'George Orwell', isbn: '978-0451524935', category: 'Fiction', quantity: 6, available: 6, addedDate: '2024-01-18' },
+                    { id: 'BK0005', title: 'The Art of War', author: 'Sun Tzu', isbn: '978-1599869773', category: 'Philosophy', quantity: 2, available: 2, addedDate: '2024-01-20' },
+                    { id: 'BK0006', title: 'Sapiens', author: 'Yuval Noah Harari', isbn: '978-0062316097', category: 'History', quantity: 3, available: 3, addedDate: '2024-02-01' }
+                ];
+                setData('books', sampleBooks);
+            }
+
+            if (getData('members').length === 0) {
+                const sampleMembers = [
+                    { id: 'MEM0001', name: 'Alice Johnson', email: 'alice@email.com', phone: '555-0101', joinDate: '2024-01-10' },
+                    { id: 'MEM0002', name: 'Bob Smith', email: 'bob@email.com', phone: '555-0102', joinDate: '2024-01-15' },
+                    { id: 'MEM0003', name: 'Charlie Brown', email: 'charlie@email.com', phone: '555-0103', joinDate: '2024-02-01' }
+                ];
+                setData('members', sampleMembers);
+            }
+        }
+
+        // ====== NAVIGATION ======
+        function navigateTo(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            document.getElementById(`page-${page}`).classList.add('active');
+            const navItem = document.querySelector(`.nav-item[data-page="${page}"]`);
+            if (navItem) navItem.classList.add('active');
+
+            const titles = {
+                dashboard: ['Dashboard', 'Welcome back! Here\'s your library overview'],
+                books: ['Books Management', 'Add, edit, and manage your book collection'],
+                members: ['Members', 'Manage library members and their details'],
+                issue: ['Issue Book', 'Issue books to library members'],
+                return: ['Return Book', 'Process book returns'],
+                issued: ['Issued Books', 'Track all issued and returned books'],
+                qrcards: ['QR Cards', 'Generate and manage member QR cards for issuing']
+            };
+
+            document.getElementById('pageTitle').textContent = titles[page]?.[0] || page;
+            document.getElementById('pageSubtitle').textContent = titles[page]?.[1] || '';
+
+            // Refresh data on page visit
+            switch (page) {
+                case 'dashboard': renderDashboard(); break;
+                case 'books': renderBooks(); break;
+                case 'members': renderMembers(); break;
+                case 'issue': populateIssueForm(); break;
+                case 'return': populateReturnForm(); break;
+                case 'issued': renderIssuedBooks(); break;
+                case 'qrcards': renderQRCards(); break;
+            }
+
+            // Close sidebar on mobile
+            if (window.innerWidth <= 992) {
+                document.getElementById('sidebar').classList.remove('open');
+                document.getElementById('sidebarOverlay').classList.remove('active');
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        // ====== MODALS ======
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // Close modal on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) overlay.classList.remove('active');
+            });
+        });
+
+        // ====== UPDATE COUNTS ======
+        function updateAllCounts() {
+            const books = getData('books');
+            const members = getData('members');
+            const transactions = getData('transactions');
+            const issued = transactions.filter(t => t.status === 'issued');
+
+            document.getElementById('bookCount').textContent = books.length;
+            document.getElementById('memberCount').textContent = members.length;
+            document.getElementById('issuedCount').textContent = issued.length;
+
+            document.getElementById('statTotalBooks').textContent = books.reduce((a, b) => a + b.quantity, 0);
+            document.getElementById('statTotalMembers').textContent = members.length;
+            document.getElementById('statIssuedBooks').textContent = issued.length;
+            document.getElementById('statAvailableBooks').textContent = books.reduce((a, b) => a + b.available, 0);
+        }
+
+        // ====== DASHBOARD ======
+        function renderDashboard() {
+            updateAllCounts();
+            renderActivityList();
+            renderCurrentlyIssued();
+        }
+
+        function renderActivityList() {
+            const transactions = getData('transactions');
+            const books = getData('books');
+            const members = getData('members');
+            const container = document.getElementById('activityList');
+
+            const recent = [...transactions].reverse().slice(0, 8);
+
+            if (recent.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No recent activity</p></div>';
+                return;
+            }
+
+            container.innerHTML = recent.map(t => {
+                const book = books.find(b => b.id === t.bookId);
+                const member = members.find(m => m.id === t.memberId);
+                const isIssue = t.status === 'issued';
+                const isReturn = t.returnDate;
+                return `
+                    <div class="activity-item">
+                        <div class="activity-icon ${isReturn ? 'return' : 'issue'}">
+                            ${isReturn ? '📥' : '📤'}
+                        </div>
+                        <div class="activity-text">
+                            <p><strong>${member?.name || 'Unknown'}</strong> ${isReturn ? 'returned' : 'borrowed'} <strong>"${book?.title || 'Unknown'}"</strong></p>
+                            <span>${isReturn ? t.returnDate : t.issueDate}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCurrentlyIssued() {
+            const transactions = getData('transactions').filter(t => t.status === 'issued');
+            const books = getData('books');
+            const members = getData('members');
+            const container = document.getElementById('currentlyIssuedList');
+
+            if (transactions.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No books currently issued</p></div>';
+                return;
+            }
+
+            container.innerHTML = transactions.slice(0, 6).map(t => {
+                const book = books.find(b => b.id === t.bookId);
+                const member = members.find(m => m.id === t.memberId);
+                const isOverdue = new Date(t.dueDate) < new Date();
+                return `
+                    <div class="activity-item">
+                        <div class="activity-icon ${isOverdue ? '' : 'issue'}" style="${isOverdue ? 'background:rgba(214,48,49,0.12)' : ''}">
+                            ${isOverdue ? '⚠️' : '📖'}
+                        </div>
+                        <div class="activity-text">
+                            <p><strong>${book?.title || 'Unknown'}</strong></p>
+                            <span>${member?.name || 'Unknown'} • Due: ${t.dueDate} ${isOverdue ? '<strong style="color:var(--danger);"> (OVERDUE)</strong>' : ''}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ====== BOOKS MANAGEMENT ======
+        const bookColors = ['book-color-1', 'book-color-2', 'book-color-3', 'book-color-4', 'book-color-5', 'book-color-6'];
+
+        function renderBooks() {
+            const books = getData('books');
+            const search = document.getElementById('bookSearch').value.toLowerCase();
+            const grid = document.getElementById('booksGrid');
+
+            const filtered = books.filter(b =>
+                b.title.toLowerCase().includes(search) ||
+                b.author.toLowerCase().includes(search) ||
+                b.isbn.toLowerCase().includes(search) ||
+                b.category.toLowerCase().includes(search)
+            );
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column:1/-1;">
+                        <div class="empty-icon">📚</div>
+                        <h4>${search ? 'No books found' : 'No Books Yet'}</h4>
+                        <p>${search ? 'Try a different search term' : 'Start by adding your first book to the library'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((book, i) => `
+                <div class="book-card">
+                    <div class="book-card-color ${bookColors[i % bookColors.length]}"></div>
+                    <div class="book-card-body">
+                        <h4>${book.title}</h4>
+                        <p class="book-author">by ${book.author}</p>
+                        <div class="book-detail-row">
+                            <span>ISBN</span>
+                            <span>${book.isbn}</span>
+                        </div>
+                        <div class="book-detail-row">
+                            <span>Category</span>
+                            <span>${book.category}</span>
+                        </div>
+                        <div class="book-detail-row">
+                            <span>Total Copies</span>
+                            <span>${book.quantity}</span>
+                        </div>
+                        <div class="book-detail-row">
+                            <span>Available</span>
+                            <span class="status-badge ${book.available > 0 ? 'status-available' : 'status-issued'}">${book.available} / ${book.quantity}</span>
+                        </div>
+                    </div>
+                    <div class="book-card-footer">
+                        <button class="btn btn-sm btn-primary" onclick="viewBookDetails('${book.id}')">📋 Details</button>
+                        <button class="btn btn-sm btn-warning" onclick="editBook('${book.id}')">✏️ Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteBook('${book.id}')">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+
+            updateAllCounts();
+        }
+
+        function handleAddBook(e) {
+            e.preventDefault();
+            const books = getData('books');
+            const newBook = {
+                id: generateBookId(),
+                title: document.getElementById('bookTitle').value.trim(),
+                author: document.getElementById('bookAuthor').value.trim(),
+                isbn: document.getElementById('bookISBN').value.trim(),
+                category: document.getElementById('bookCategory').value,
+                quantity: parseInt(document.getElementById('bookQuantity').value),
+                available: parseInt(document.getElementById('bookQuantity').value),
+                addedDate: new Date().toISOString().split('T')[0]
+            };
+
+            books.push(newBook);
+            setData('books', books);
+
+            addActivity(`Book "${newBook.title}" added to library`);
+
+            document.getElementById('addBookForm').reset();
+            closeModal('addBookModal');
+            renderBooks();
+            showToast(`"${newBook.title}" added successfully!`, 'success');
+        }
+
+        function editBook(bookId) {
+            const books = getData('books');
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            document.getElementById('editBookId').value = book.id;
+            document.getElementById('editBookTitle').value = book.title;
+            document.getElementById('editBookAuthor').value = book.author;
+            document.getElementById('editBookISBN').value = book.isbn;
+            document.getElementById('editBookCategory').value = book.category;
+            document.getElementById('editBookQuantity').value = book.quantity;
+
+            openModal('editBookModal');
+        }
+
+        function handleEditBook(e) {
+            e.preventDefault();
+            const books = getData('books');
+            const bookId = document.getElementById('editBookId').value;
+            const idx = books.findIndex(b => b.id === bookId);
+            if (idx === -1) return;
+
+            const oldQuantity = books[idx].quantity;
+            const newQuantity = parseInt(document.getElementById('editBookQuantity').value);
+            const diff = newQuantity - oldQuantity;
+
+            books[idx].title = document.getElementById('editBookTitle').value.trim();
+            books[idx].author = document.getElementById('editBookAuthor').value.trim();
+            books[idx].isbn = document.getElementById('editBookISBN').value.trim();
+            books[idx].category = document.getElementById('editBookCategory').value;
+            books[idx].quantity = newQuantity;
+            books[idx].available = Math.max(0, books[idx].available + diff);
+
+            setData('books', books);
+            closeModal('editBookModal');
+            renderBooks();
+            showToast('Book updated successfully!', 'success');
+        }
+
+        function deleteBook(bookId) {
+            if (!confirm('Are you sure you want to delete this book?')) return;
+
+            const books = getData('books');
+            const book = books.find(b => b.id === bookId);
+            const transactions = getData('transactions');
+
+            // Check if book has active issues
+            const activeIssues = transactions.filter(t => t.bookId === bookId && t.status === 'issued');
+            if (activeIssues.length > 0) {
+                showToast('Cannot delete: This book has active issues!', 'error');
+                return;
+            }
+
+            setData('books', books.filter(b => b.id !== bookId));
+            renderBooks();
+            showToast(`"${book?.title}" deleted successfully!`, 'success');
+        }
+
+        function viewBookDetails(bookId) {
+            const books = getData('books');
+            const book = books.find(b => b.id === bookId);
+            const transactions = getData('transactions');
+            const members = getData('members');
+            if (!book) return;
+
+            const bookTransactions = transactions.filter(t => t.bookId === bookId);
+            const currentlyIssued = bookTransactions.filter(t => t.status === 'issued');
+
+            let issuedToHTML = '';
+            if (currentlyIssued.length > 0) {
+                issuedToHTML = `
+                    <h4 style="margin-top:20px;margin-bottom:12px;">📤 Currently Issued To:</h4>
+                    <table>
+                        <thead>
+                            <tr><th>Member</th><th>Issue Date</th><th>Due Date</th></tr>
+                        </thead>
+                        <tbody>
+                            ${currentlyIssued.map(t => {
+                                const member = members.find(m => m.id === t.memberId);
+                                return `<tr>
+                                    <td>${member?.name || 'Unknown'}</td>
+                                    <td>${t.issueDate}</td>
+                                    <td>${t.dueDate}</td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+
+            document.getElementById('bookDetailsContent').innerHTML = `
+                <div class="book-detail-row"><span>📕 Title</span><span><strong>${book.title}</strong></span></div>
+                <div class="book-detail-row"><span>✍️ Author</span><span>${book.author}</span></div>
+                <div class="book-detail-row"><span>🔢 ISBN</span><span>${book.isbn}</span></div>
+                <div class="book-detail-row"><span>📂 Category</span><span>${book.category}</span></div>
+                <div class="book-detail-row"><span>📦 Total Copies</span><span>${book.quantity}</span></div>
+                <div class="book-detail-row"><span>📗 Available</span><span class="status-badge ${book.available > 0 ? 'status-available' : 'status-issued'}">${book.available}</span></div>
+                <div class="book-detail-row"><span>📅 Added</span><span>${book.addedDate}</span></div>
+                <div class="book-detail-row"><span>📊 Times Issued</span><span>${bookTransactions.length}</span></div>
+                ${issuedToHTML}
+            `;
+
+            openModal('bookDetailsModal');
+        }
+
+        // ====== MEMBERS MANAGEMENT ======
+        function renderMembers() {
+            const members = getData('members');
+            const transactions = getData('transactions');
+            const search = document.getElementById('memberSearch').value.toLowerCase();
+            const tbody = document.getElementById('membersTableBody');
+
+            const filtered = members.filter(m =>
+                m.name.toLowerCase().includes(search) ||
+                m.email.toLowerCase().includes(search) ||
+                m.id.toLowerCase().includes(search)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr><td colspan="6">
+                        <div class="empty-state">
+                            <div class="empty-icon">👥</div>
+                            <h4>${search ? 'No members found' : 'No Members Yet'}</h4>
+                            <p>${search ? 'Try a different search term' : 'Add members to start issuing books'}</p>
+                        </div>
+                    </td></tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(m => {
+                const issuedCount = transactions.filter(t => t.memberId === m.id && t.status === 'issued').length;
+                return `
+                    <tr>
+                        <td><strong>${m.id}</strong></td>
+                        <td>${m.name}</td>
+                        <td>${m.email}</td>
+                        <td>${m.phone}</td>
+                        <td><span class="status-badge ${issuedCount > 0 ? 'status-issued' : 'status-available'}">${issuedCount} book(s)</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn btn-sm btn-primary" onclick="viewMemberQR('${m.id}')">🎫 QR</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteMember('${m.id}')">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateAllCounts();
+        }
+
+        function handleAddMember(e) {
+            e.preventDefault();
+            const members = getData('members');
+
+            const newMember = {
+                id: generateMemberId(),
+                name: document.getElementById('memberName').value.trim(),
+                email: document.getElementById('memberEmail').value.trim(),
+                phone: document.getElementById('memberPhone').value.trim(),
+                joinDate: new Date().toISOString().split('T')[0]
+            };
+
+            members.push(newMember);
+            setData('members', members);
+
+            addActivity(`New member "${newMember.name}" registered`);
+
+            document.getElementById('addMemberForm').reset();
+            closeModal('addMemberModal');
+            renderMembers();
+            renderQRCards();
+            showToast(`Member "${newMember.name}" (${newMember.id}) added!`, 'success');
+        }
+
+        function deleteMember(memberId) {
+            if (!confirm('Are you sure you want to remove this member?')) return;
+
+            const transactions = getData('transactions');
+            const activeIssues = transactions.filter(t => t.memberId === memberId && t.status === 'issued');
+            if (activeIssues.length > 0) {
+                showToast('Cannot delete: This member has unreturned books!', 'error');
+                return;
+            }
+
+            const members = getData('members');
+            const member = members.find(m => m.id === memberId);
+            setData('members', members.filter(m => m.id !== memberId));
+            renderMembers();
+            renderQRCards();
+            showToast(`Member "${member?.name}" removed!`, 'success');
+        }
+
+        // ====== QR CARDS ======
+        function renderQRCards() {
+            const members = getData('members');
+            const transactions = getData('transactions');
+            const grid = document.getElementById('qrCardsGrid');
+
+            if (members.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column:1/-1;">
+                        <div class="empty-icon">🎫</div>
+                        <h4>No QR Cards</h4>
+                        <p>Add members to generate their QR cards for issuing books</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = members.map(m => {
+                const issuedCount = transactions.filter(t => t.memberId === m.id && t.status === 'issued').length;
+                return `
+                    <div class="qr-card">
+                        <div class="member-name">${m.name}</div>
+                        <div class="member-id">ID: ${m.id} • ${m.email}</div>
+                        <div class="qr-code-container" id="qr-${m.id}"></div>
+                        <div style="margin-top:8px;">
+                            <span class="status-badge ${issuedCount > 0 ? 'status-issued' : 'status-available'}">
+                                ${issuedCount > 0 ? issuedCount + ' book(s) issued' : 'No active issues'}
+                            </span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-sm btn-primary" onclick="viewMemberQR('${m.id}')">🔍 View Large</button>
+                            <button class="btn btn-sm btn-accent" onclick="printQRCard('${m.id}')">🖨️ Print</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Generate QR codes
+            setTimeout(() => {
+                members.forEach(m => {
+                    const container = document.getElementById(`qr-${m.id}`);
+                    if (container && !container.querySelector('canvas') && !container.querySelector('img')) {
+                        container.innerHTML = '';
+                        new QRCode(container, {
+                            text: JSON.stringify({ memberId: m.id, name: m.name, email: m.email }),
+                            width: 140,
+                            height: 140,
+                            colorDark: '#2d3436',
+                            colorLight: '#ffffff',
+                            correctLevel: QRCode.CorrectLevel.M
+                        });
+                    }
+                });
+            }, 100);
+        }
+
+        function viewMemberQR(memberId) {
+            const members = getData('members');
+            const member = members.find(m => m.id === memberId);
+            const transactions = getData('transactions');
+            const books = getData('books');
+            if (!member) return;
+
+            const memberTransactions = transactions.filter(t => t.memberId === memberId && t.status === 'issued');
+
+            let issuedBooksHTML = '';
+            if (memberTransactions.length > 0) {
+                issuedBooksHTML = `
+                    <div style="text-align:left;margin-top:20px;">
+                        <h4>📤 Currently Borrowed:</h4>
+                        ${memberTransactions.map(t => {
+                            const book = books.find(b => b.id === t.bookId);
+                            return `<div class="activity-item">
+                                <div class="activity-icon issue">📖</div>
+                                <div class="activity-text">
+                                    <p><strong>${book?.title || 'Unknown'}</strong></p>
+                                    <span>Due: ${t.dueDate}</span>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            document.getElementById('modalQRContent').innerHTML = `
+                <h2 style="margin-bottom:5px;">${member.name}</h2>
+                <p style="color:var(--gray);margin-bottom:5px;">${member.email} • ${member.phone}</p>
+                <p style="color:var(--primary);font-weight:700;margin-bottom:20px;">ID: ${member.id}</p>
+                <div class="qr-code-container" id="modal-qr-${member.id}" style="display:inline-block;"></div>
+                <p style="margin-top:15px;color:var(--gray);font-size:13px;">Scan this QR code to quickly issue books</p>
+                ${issuedBooksHTML}
+                <button class="btn btn-accent mt-2" onclick="printQRCard('${member.id}')" style="width:100%;">🖨️ Print Card</button>
+            `;
+
+            openModal('viewQRModal');
+
+            setTimeout(() => {
+                const container = document.getElementById(`modal-qr-${member.id}`);
+                if (container) {
+                    container.innerHTML = '';
+                    new QRCode(container, {
+                        text: JSON.stringify({ memberId: member.id, name: member.name, email: member.email }),
+                        width: 200,
+                        height: 200,
+                        colorDark: '#2d3436',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                }
+            }, 200);
+        }
+
+        function printQRCard(memberId) {
+            const members = getData('members');
+            const member = members.find(m => m.id === memberId);
+            if (!member) return;
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Library Card - ${member.name}</title>
+                    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"><\/script>
+                    <style>
+                        body { font-family: Arial, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+                        .card { border: 3px solid #6c5ce7; border-radius: 16px; padding: 30px; text-align: center; max-width: 350px; }
+                        .card h2 { color: #6c5ce7; margin-bottom: 5px; font-size: 18px; }
+                        .card .library-name { font-size: 22px; font-weight: 800; color: #6c5ce7; margin-bottom: 20px; }
+                        .card .member-name { font-size: 20px; font-weight: 700; margin-bottom: 5px; }
+                        .card .member-id { color: #636e72; margin-bottom: 20px; }
+                        .qr-container { display: inline-block; padding: 10px; border: 1px solid #ddd; border-radius: 10px; margin-bottom: 15px; }
+                        .card .footer { font-size: 11px; color: #b2bec3; margin-top: 15px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="card">
+                        <div class="library-name">📚 LibraryMS</div>
+                        <div class="member-name">${member.name}</div>
+                        <div class="member-id">${member.id} • ${member.email}</div>
+                        <div class="qr-container" id="printQR"></div>
+                        <div class="footer">Library Management System • Member Card</div>
+                    </div>
+                    <script>
+                        new QRCode(document.getElementById('printQR'), {
+                            text: '${JSON.stringify({ memberId: member.id, name: member.name })}',
+                            width: 180,
+                            height: 180,
+                            colorDark: '#2d3436',
+                            colorLight: '#ffffff'
+                        });
+                        setTimeout(() => window.print(), 500);
+                    <\/script>
+                </body>
+                </html>
+            `);
+        }
+
+        // ====== ISSUE BOOK ======
+        function populateIssueForm() {
+            const books = getData('books');
+            const select = document.getElementById('issueBookId');
+            select.innerHTML = '<option value="">-- Select a Book --</option>';
+            books.filter(b => b.available > 0).forEach(b => {
+                select.innerHTML += `<option value="${b.id}">${b.title} by ${b.author} (${b.available} available)</option>`;
+            });
+
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('issueDate').value = today;
+            const dueDate = new Date();
+            dueDate.setDate(dueDate.getDate() + 14);
+            document.getElementById('dueDate').value = dueDate.toISOString().split('T')[0];
+        }
+
+        function handleIssueBook(e) {
+            e.preventDefault();
+
+            const memberId = document.getElementById('issueMemberId').value.trim().toUpperCase();
+            const bookId = document.getElementById('issueBookId').value;
+            const issueDate = document.getElementById('issueDate').value;
+            const dueDate = document.getElementById('dueDate').value;
+
+            const members = getData('members');
+            const books = getData('books');
+            const transactions = getData('transactions');
+
+            const member = members.find(m => m.id === memberId);
+            if (!member) {
+                showToast('Member not found! Check the ID.', 'error');
+                return;
+            }
+
+            const bookIdx = books.findIndex(b => b.id === bookId);
+            if (bookIdx === -1 || books[bookIdx].available <= 0) {
+                showToast('Book not available!', 'error');
+                return;
+            }
+
+            // Check if member already has this book
+            const alreadyIssued = transactions.find(t => t.bookId === bookId && t.memberId === memberId && t.status === 'issued');
+            if (alreadyIssued) {
+                showToast('This member already has this book!', 'warning');
+                return;
+            }
+
+            const transaction = {
+                id: 'TXN' + Date.now().toString(36).toUpperCase(),
+                bookId,
+                memberId,
+                issueDate,
+                dueDate,
+                returnDate: null,
+                status: 'issued'
+            };
+
+            transactions.push(transaction);
+            books[bookIdx].available--;
+
+            setData('transactions', transactions);
+            setData('books', books);
+
+            addActivity(`"${books[bookIdx].title}" issued to ${member.name}`);
+
+            document.getElementById('issueMemberId').value = '';
+            document.getElementById('issueBookId').value = '';
+            populateIssueForm();
+            updateAllCounts();
+
+            showToast(`"${books[bookIdx].title}" issued to ${member.name}!`, 'success');
+        }
+
+        // ====== RETURN BOOK ======
+        function populateReturnForm() {
+            const transactions = getData('transactions').filter(t => t.status === 'issued');
+            const books = getData('books');
+            const members = getData('members');
+            const select = document.getElementById('returnTransactionId');
+
+            select.innerHTML = '<option value="">-- Select Issued Book --</option>';
+            transactions.forEach(t => {
+                const book = books.find(b => b.id === t.bookId);
+                const member = members.find(m => m.id === t.memberId);
+                select.innerHTML += `<option value="${t.id}">${book?.title || 'Unknown'} → ${member?.name || 'Unknown'} (Due: ${t.dueDate})</option>`;
+            });
+
+            document.getElementById('returnDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('returnDetails').style.display = 'none';
+
+            select.addEventListener('change', () => {
+                const txnId = select.value;
+                if (!txnId) {
+                    document.getElementById('returnDetails').style.display = 'none';
+                    return;
+                }
+                const t = transactions.find(tr => tr.id === txnId);
+                const book = books.find(b => b.id === t.bookId);
+                const member = members.find(m => m.id === t.memberId);
+                const isOverdue = new Date(t.dueDate) < new Date();
+
+                document.getElementById('returnDetails').style.display = 'block';
+                document.getElementById('returnDetailsContent').innerHTML = `
+                    <div class="book-detail-row"><span>📖 Book</span><span><strong>${book?.title}</strong></span></div>
+                    <div class="book-detail-row"><span>👤 Member</span><span>${member?.name} (${member?.id})</span></div>
+                    <div class="book-detail-row"><span>📅 Issued</span><span>${t.issueDate}</span></div>
+                    <div class="book-detail-row"><span>📅 Due</span><span>${t.dueDate}</span></div>
+                    ${isOverdue ? '<div class="book-detail-row"><span>⚠️ Status</span><span class="status-badge status-overdue">OVERDUE</span></div>' : ''}
+                `;
+            });
+        }
+
+        function handleReturnBook(e) {
+            e.preventDefault();
+
+            const txnId = document.getElementById('returnTransactionId').value;
+            const returnDate = document.getElementById('returnDate').value;
+
+            if (!txnId) {
+                showToast('Please select an issued book!', 'error');
+                return;
+            }
+
+            const transactions = getData('transactions');
+            const books = getData('books');
+            const members = getData('members');
+
+            const txnIdx = transactions.findIndex(t => t.id === txnId);
+            if (txnIdx === -1) return;
+
+            const bookIdx = books.findIndex(b => b.id === transactions[txnIdx].bookId);
+            const member = members.find(m => m.id === transactions[txnIdx].memberId);
+
+            transactions[txnIdx].returnDate = returnDate;
+            transactions[txnIdx].status = 'returned';
+            books[bookIdx].available++;
+
+            setData('transactions', transactions);
+            setData('books', books);
+
+            addActivity(`"${books[bookIdx].title}" returned by ${member?.name}`);
+
+            populateReturnForm();
+            updateAllCounts();
+
+            showToast(`"${books[bookIdx].title}" returned successfully!`, 'success');
+        }
+
+        // ====== ISSUED BOOKS ======
+        function renderIssuedBooks() {
+            const transactions = getData('transactions');
+            const books = getData('books');
+            const members = getData('members');
+            const search = document.getElementById('issuedSearch').value.toLowerCase();
+            const filter = document.getElementById('issuedFilter').value;
+            const tbody = document.getElementById('issuedTableBody');
+
+            let filtered = [...transactions];
+
+            if (filter === 'issued') filtered = filtered.filter(t => t.status === 'issued');
+            else if (filter === 'returned') filtered = filtered.filter(t => t.status === 'returned');
+            else if (filter === 'overdue') filtered = filtered.filter(t => t.status === 'issued' && new Date(t.dueDate) < new Date());
+
+            if (search) {
+                filtered = filtered.filter(t => {
+                    const book = books.find(b => b.id === t.bookId);
+                    const member = members.find(m => m.id === t.memberId);
+                    return (book?.title || '').toLowerCase().includes(search) ||
+                        (member?.name || '').toLowerCase().includes(search) ||
+                        t.id.toLowerCase().includes(search);
+                });
+            }
+
+            filtered.reverse();
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr><td colspan="7">
+                        <div class="empty-state">
+                            <div class="empty-icon">📋</div>
+                            <h4>No records found</h4>
+                            <p>No issued book records match your criteria</p>
+                        </div>
+                    </td></tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(t => {
+                const book = books.find(b => b.id === t.bookId);
+                const member = members.find(m => m.id === t.memberId);
+                const isOverdue = t.status === 'issued' && new Date(t.dueDate) < new Date();
+                let statusClass = 'status-issued';
+                let statusText = 'Issued';
+                if (t.status === 'returned') {
+                    statusClass = 'status-returned';
+                    statusText = 'Returned';
+                } else if (isOverdue) {
+                    statusClass = 'status-overdue';
+                    statusText = 'Overdue';
+                }
+
+                return `
+                    <tr>
+                        <td><strong>${t.id}</strong></td>
+                        <td>${book?.title || 'Unknown'}</td>
+                        <td>${member?.name || 'Unknown'}<br><small style="color:var(--gray)">${member?.id || ''}</small></td>
+                        <td>${t.issueDate}</td>
+                        <td>${t.dueDate}</td>
+                        <td>${t.returnDate || '—'}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ====== ACTIVITY LOG ======
+        function addActivity(message) {
+            const activities = getData('activities');
+            activities.push({
+                message,
+                timestamp: new Date().toISOString()
+            });
+            setData('activities', activities);
+        }
+
+        // ====== INITIALIZATION ======
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize data arrays if they don't exist
+            if (!localStorage.getItem('books')) setData('books', []);
+            if (!localStorage.getItem('members')) setData('members', []);
+            if (!localStorage.getItem('transactions')) setData('transactions', []);
+            if (!localStorage.getItem('users')) setData('users', []);
+            if (!localStorage.getItem('activities')) setData('activities', []);
+
+            // Check if user is already logged in
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                enterApp(JSON.parse(currentUser));
+            }
+
+            // Set default dates
+            const today = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('input[type="date"]').forEach(input => {
+                if (!input.value) input.value = today;
+            });
+        });
+    </script>
+</body>
+</html>

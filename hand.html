@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hand Finger Counter - AI Vision</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466124/drawing_utils.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+        }
+
+        .glow-box {
+            box-shadow: 0 0 40px rgba(99, 102, 241, 0.15), 0 0 80px rgba(139, 92, 246, 0.08);
+        }
+
+        .finger-dot {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .finger-dot.open {
+            background: #22c55e;
+            box-shadow: 0 0 16px #22c55e, 0 0 32px rgba(34,197,94,0.4);
+            transform: scale(1.25);
+        }
+        .finger-dot.closed {
+            background: #ef4444;
+            box-shadow: 0 0 8px rgba(239,68,68,0.4);
+            transform: scale(0.85);
+        }
+
+        .count-display {
+            font-size: 10rem;
+            line-height: 1;
+            font-weight: 900;
+            background: linear-gradient(135deg, #818cf8, #a78bfa, #c084fc);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 40px rgba(139, 92, 246, 0.5));
+            transition: all 0.25s ease;
+        }
+
+        .status-badge {
+            transition: all 0.3s ease;
+        }
+        .status-badge.active {
+            background: rgba(34,197,94,0.15);
+            border-color: rgba(34,197,94,0.4);
+            color: #4ade80;
+        }
+        .status-badge.inactive {
+            background: rgba(239,68,68,0.15);
+            border-color: rgba(239,68,68,0.3);
+            color: #f87171;
+        }
+        .status-badge.loading {
+            background: rgba(234,179,8,0.15);
+            border-color: rgba(234,179,8,0.3);
+            color: #facc15;
+        }
+
+        #videoContainer {
+            position: relative;
+        }
+        #webcam {
+            transform: scaleX(-1);
+            display: block;
+        }
+        #outputCanvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            transform: scaleX(-1);
+        }
+
+        .gesture-label {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            min-height: 2.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .hand-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.9); opacity: 1; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        .pulse-ring {
+            animation: pulse-ring 1.5s ease-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-anim {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .emoji-display {
+            font-size: 4rem;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 0 12px rgba(255,255,255,0.2));
+        }
+
+        .skeleton-info {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-white min-h-screen">
+
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-indigo-950/80 via-purple-950/80 to-indigo-950/80 border-b border-indigo-800/30">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl p-2.5 shadow-lg shadow-indigo-900/50">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-300 to-purple-300 bg-clip-text text-transparent">
+                        Hand Finger Counter
+                    </h1>
+                    <p class="text-xs text-gray-400">AI-Powered Hand Skeleton Tracking</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div id="statusBadge" class="status-badge loading border rounded-full px-4 py-1.5 text-sm font-medium flex items-center gap-2">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span id="statusPulse" class="pulse-ring absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
+                        <span id="statusDotInner" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-yellow-400"></span>
+                    </span>
+                    <span id="statusText">Initializing...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Camera Feed -->
+            <div class="lg:col-span-7">
+                <div class="glass rounded-2xl p-4 glow-box">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-lg font-semibold text-gray-200 flex items-center gap-2">
+                            <span class="text-red-400">●</span> Live Camera Feed
+                        </h2>
+                        <button id="toggleCamBtn" onclick="toggleCamera()"
+                            class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium py-2 px-5 rounded-xl transition-all shadow-lg shadow-indigo-900/40 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            <span id="camBtnText">Start Camera</span>
+                        </button>
+                    </div>
+
+                    <div id="videoContainer" class="relative bg-black rounded-xl overflow-hidden aspect-video">
+                        <video id="webcam" class="w-full h-full object-cover" playsinline></video>
+                        <canvas id="outputCanvas"></canvas>
+
+                        <!-- Overlay when camera is off -->
+                        <div id="cameraOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/90 z-10">
+                            <div class="float-anim">
+                                <svg class="w-20 h-20 text-indigo-400 mb-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <p class="text-gray-300 font-semibold text-lg">Camera Off</p>
+                            <p class="text-gray-500 text-sm mt-1">Click "Start Camera" to begin</p>
+                        </div>
+                    </div>
+
+                    <!-- Camera Info Bar -->
+                    <div class="flex items-center justify-between mt-3 text-xs text-gray-500 skeleton-info">
+                        <div class="flex items-center gap-4">
+                            <span>FPS: <span id="fpsDisplay" class="text-gray-300 font-medium">--</span></span>
+                            <span>Hands: <span id="handsDetected" class="text-gray-300 font-medium">0</span></span>
+                            <span>Landmarks: <span id="landmarksCount" class="text-gray-300 font-medium">0</span></span>
+                        </div>
+                        <span>MediaPipe Hands v0.4</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="lg:col-span-5 space-y-5">
+
+                <!-- Finger Count Display -->
+                <div class="glass rounded-2xl p-6 text-center glow-box">
+                    <p class="text-sm text-gray-400 mb-2 font-medium uppercase tracking-wider">Fingers Open</p>
+                    <div class="count-display" id="fingerCount">0</div>
+                    <div class="emoji-display mt-2" id="gestureEmoji">✋</div>
+                    <div class="gesture-label mt-3" id="gestureLabel">Show your hand!</div>
+                </div>
+
+                <!-- Per-Hand Details -->
+                <div id="handCardsContainer" class="space-y-4">
+                    <!-- Hand 1 -->
+                    <div id="hand0Card" class="hand-card glass rounded-2xl p-5 opacity-40">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold text-gray-200 flex items-center gap-2">
+                                <span class="text-lg">🤚</span> Hand 1
+                                <span id="hand0Label" class="text-xs bg-indigo-600/30 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-500/30">--</span>
+                            </h3>
+                            <span id="hand0Count" class="text-2xl font-bold text-indigo-400">0</span>
+                        </div>
+                        <div class="flex items-center justify-center gap-3">
+                            <div class="text-center">
+                                <div id="hand0_thumb" class="finger-dot closed w-10 h-10 rounded-full mx-auto mb-1.5"></div>
+                                <span class="text-[10px] text-gray-500 font-medium">Thumb</span>
+                            </div>
+                            <div class="text-center">
+                                <div id="hand0_index" class="finger-dot closed w-10 h-10 rounded-full mx-auto mb-1.5"></div>
+                                <span class="text-[10px] text-gray-500 font-medium">Index</span>
+                            </div>
+                            <div class="text-center">
+                                <div id="hand0_middle" class="finger-dot closed w-10 h-10 rounded-full mx-auto mb-1.5"></div>
+                                <span class="text-[10px] text-gray-500 font-medium">Middle</span>
+                            </div>
+                            <div class="text-center">
+                                <div id="hand0_ring" class="finger-dot closed w-10 h-10 rounded-full mx-auto mb-1.5"></div>
+                                <span class="text-[10px] text-gray-500 font-medium">Ring</span>
+                            </div>
+                            <div class="text-center">
+                                <div id="hand0_pinky" class="finger-dot closed w-10 h-10 rounded-full mx-auto mb-1.5"></div>
+                                <span class="text-[10px] text-gray-500 font-medium">Pinky</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hand 2 -->
+                    <div id="hand1Card" class="hand-card glass rounded-2xl p-5 opacity-40">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold text-gray-200 flex items-center gap-2">
+                                <span class="text-lg">🤚</span> Hand 2
+                                <span id="hand1Label" class="text-xs bg-purple-600/30 text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30">--</span>
+                            </h3>
+                            <span id="hand1Count" class="text-2xl font-bold text-purple-400">0</span>
+                        </div>
+                        <div class="flex items-center justify-center gap-3">
+                            <div class="text-center">
+                                <div id="hand1_thumb" class="finger-dot closed w-10 h-10 rounded-full mx-auto mb-1.5"></div>
+                                <span class="text-[10px] text-gray-500 font-medium">Thumb</span>
+                            </div>
+                            <div class="text-center">
+                                <div id="hand1_index" class="finger-dot closed w-10 h-10 rounded-full mx-auto mb-1.5"></div>
+                                <span class="text-[10px] text-gray-500 font-medium">Index</span>
+                            </div>
+                            <div class="text-center">
+                                <div id="hand1_middle" class="finger-dot closed w-10 h-10 rounded-full mx-auto mb-1.5"></div>
+                                <span class="text-[10px] text-gray-500 font-medium">Middle</span>
+                            </div>
+                            <div class="text-center">
+                                <div id="hand1_ring" class="finger-dot closed w-10 h-10 rounded-full mx-auto mb-1.5"></div>
+                                <span class="text-[10px] text-gray-500 font-medium">Ring</span>
+                            </div>
+                            <div class="text-center">
+                                <div id="hand1_pinky" class="finger-dot closed w-10 h-10 rounded-full mx-auto mb-1.5"></div>
+                                <span class="text-[10px] text-gray-500 font-medium">Pinky</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gesture Reference -->
+                <div class="glass rounded-2xl p-5">
+                    <h3 class="font-semibold text-gray-200 mb-3 flex items-center gap-2">
+                        <span>📖</span> Gesture Reference
+                    </h3>
+                    <div class="grid grid-cols-3 gap-2 text-center text-sm">
+                        <div class="bg-gray-800/50 rounded-xl py-2.5 px-2">
+                            <div class="text-2xl mb-1">✊</div>
+                            <div class="text-gray-400 text-xs font-medium">Fist (0)</div>
+                        </div>
+                        <div class="bg-gray-800/50 rounded-xl py-2.5 px-2">
+                            <div class="text-2xl mb-1">☝️</div>
+                            <div class="text-gray-400 text-xs font-medium">One (1)</div>
+                        </div>
+                        <div class="bg-gray-800/50 rounded-xl py-2.5 px-2">
+                            <div class="text-2xl mb-1">✌️</div>
+                            <div class="text-gray-400 text-xs font-medium">Peace (2)</div>
+                        </div>
+                        <div class="bg-gray-800/50 rounded-xl py-2.5 px-2">
+                            <div class="text-2xl mb-1">🤟</div>
+                            <div class="text-gray-400 text-xs font-medium">Three (3)</div>
+                        </div>
+                        <div class="bg-gray-800/50 rounded-xl py-2.5 px-2">
+                            <div class="text-2xl mb-1">🖖</div>
+                            <div class="text-gray-400 text-xs font-medium">Four (4)</div>
+                        </div>
+                        <div class="bg-gray-800/50 rounded-xl py-2.5 px-2">
+                            <div class="text-2xl mb-1">🖐️</div>
+                            <div class="text-gray-400 text-xs font-medium">Five (5)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips -->
+                <div class="glass rounded-2xl p-5">
+                    <h3 class="font-semibold text-gray-200 mb-3 flex items-center gap-2">
+                        <span>💡</span> Tips
+                    </h3>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li class="flex gap-2"><span class="text-indigo-400">•</span> Keep your hand clearly visible to the camera</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">•</span> Good lighting improves detection accuracy</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">•</span> Supports up to 2 hands simultaneously</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">•</span> Spread fingers clearly for best results</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">•</span> All processing happens locally in your browser</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="border-t border-gray-800/50 mt-6">
+        <div class="max-w-7xl mx-auto px-4 py-4 text-center text-xs text-gray-600">
+            Built with MediaPipe Hands · Hand skeleton tracking runs entirely in your browser · No data leaves your device
+        </div>
+    </div>
+
+<script>
+// ==========================================
+//  GLOBALS
+// ==========================================
+const videoElement = document.getElementById('webcam');
+const canvasElement = document.getElementById('outputCanvas');
+const canvasCtx = canvasElement.getContext('2d');
+
+let hands = null;
+let camera = null;
+let cameraRunning = false;
+let lastFrameTime = performance.now();
+let frameCount = 0;
+let fps = 0;
+
+// Finger landmark indices (MediaPipe Hand)
+// 0: wrist
+// Thumb:  1-CMC, 2-MCP, 3-IP,  4-TIP
+// Index:  5-MCP, 6-PIP, 7-DIP, 8-TIP
+// Middle: 9-MCP, 10-PIP,11-DIP,12-TIP
+// Ring:  13-MCP,14-PIP,15-DIP,16-TIP
+// Pinky: 17-MCP,18-PIP,19-DIP,20-TIP
+
+const FINGER_TIPS = [4, 8, 12, 16, 20];
+const FINGER_PIPS = [3, 6, 10, 14, 18]; // for fingers (PIP/IP joints)
+const FINGER_MCPS = [2, 5, 9, 13, 17];
+const FINGER_NAMES = ['thumb', 'index', 'middle', 'ring', 'pinky'];
+
+const GESTURE_MAP = {
+    0: { emoji: '✊', label: 'Fist' },
+    1: { emoji: '☝️', label: 'One' },
+    2: { emoji: '✌️', label: 'Peace / Two' },
+    3: { emoji: '🤟', label: 'Three' },
+    4: { emoji: '🖖', label: 'Four' },
+    5: { emoji: '🖐️', label: 'High Five!' },
+    6: { emoji: '🙌', label: 'Six' },
+    7: { emoji: '🤲', label: 'Seven' },
+    8: { emoji: '👐', label: 'Eight' },
+    9: { emoji: '🙌', label: 'Nine' },
+    10:{ emoji: '🎉', label: 'Ten! All fingers!' }
+};
+
+// ==========================================
+//  INIT MEDIAPIPE HANDS
+// ==========================================
+function initHands() {
+    hands = new Hands({
+        locateFile: (file) => {
+            return `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`;
+        }
+    });
+
+    hands.setOptions({
+        maxNumHands: 2,
+        modelComplexity: 1,
+        minDetectionConfidence: 0.7,
+        minTrackingConfidence: 0.5
+    });
+
+    hands.onResults(onResults);
+
+    updateStatus('ready', 'Ready — Start Camera');
+}
+
+// ==========================================
+//  TOGGLE CAMERA
+// ==========================================
+async function toggleCamera() {
+    if (cameraRunning) {
+        stopCamera();
+    } else {
+        await startCamera();
+    }
+}
+
+async function startCamera() {
+    try {
+        updateStatus('loading', 'Starting camera...');
+        document.getElementById('toggleCamBtn').disabled = true;
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+
+        videoElement.srcObject = stream;
+        await videoElement.play();
+
+        // Set canvas size to match video
+        canvasElement.width = videoElement.videoWidth;
+        canvasElement.height = videoElement.videoHeight;
+
+        document.getElementById('cameraOverlay').classList.add('hidden');
+        cameraRunning = true;
+        document.getElementById('camBtnText').textContent = 'Stop Camera';
+        document.getElementById('toggleCamBtn').classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+        document.getElementById('toggleCamBtn').classList.add('bg-red-600', 'hover:bg-red-500');
+
+        updateStatus('active', 'Camera active — Detecting...');
+        document.getElementById('toggleCamBtn').disabled = false;
+
+        // Start detection loop
+        detectFrame();
+    } catch (err) {
+        console.error('Camera error:', err);
+        updateStatus('inactive', 'Camera access denied');
+        document.getElementById('toggleCamBtn').disabled = false;
+    }
+}
+
+function stopCamera() {
+    cameraRunning = false;
+    const stream = videoElement.srcObject;
+    if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+    }
+    videoElement.srcObject = null;
+    document.getElementById('cameraOverlay').classList.remove('hidden');
+    document.getElementById('camBtnText').textContent = 'Start Camera';
+    document.getElementById('toggleCamBtn').classList.remove('bg-red-600', 'hover:bg-red-500');
+    document.getElementById('toggleCamBtn').classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+
+    // Clear canvas
+    canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+
+    updateStatus('ready', 'Camera stopped');
+    resetUI();
+}
+
+async function detectFrame() {
+    if (!cameraRunning) return;
+
+    await hands.send({ image: videoElement });
+
+    // Calculate FPS
+    frameCount++;
+    const now = performance.now();
+    if (now - lastFrameTime >= 1000) {
+        fps = frameCount;
+        frameCount = 0;
+        lastFrameTime = now;
+        document.getElementById('fpsDisplay').textContent = fps;
+    }
+
+    requestAnimationFrame(detectFrame);
+}
+
+// ==========================================
+//  ON RESULTS CALLBACK
+// ==========================================
+function onResults(results) {
+    canvasCtx.save();
+    canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+
+    const w = canvasElement.width;
+    const h = canvasElement.height;
+
+    if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        const numHands = results.multiHandLandmarks.length;
+        document.getElementById('handsDetected').textContent = numHands;
+
+        let totalFingers = 0;
+        let totalLandmarks = 0;
+
+        for (let handIdx = 0; handIdx < numHands; handIdx++) {
+            const landmarks = results.multiHandLandmarks[handIdx];
+            const handedness = results.multiHandedness[handIdx];
+            totalLandmarks += landmarks.length;
+
+            // Determine if Left or Right
+            // MediaPipe reports mirrored labels for selfie camera
+            const label = handedness.label; // "Left" or "Right"
+            const displayLabel = label === 'Left' ? 'Right' : 'Left'; // Mirror for selfie
+
+            // Draw skeleton
+            drawHandSkeleton(landmarks, w, h, handIdx);
+
+            // Count fingers
+            const fingerStates = countFingers(landmarks, label);
+            const openCount = fingerStates.filter(f => f).length;
+            totalFingers += openCount;
+
+            // Update hand card
+            updateHandCard(handIdx, displayLabel, openCount, fingerStates);
+        }
+
+        // Hide unused hand cards
+        for (let i = numHands; i < 2; i++) {
+            resetHandCard(i);
+        }
+
+        // Update total count
+        updateTotalCount(totalFingers);
+        document.getElementById('landmarksCount').textContent = totalLandmarks;
+
+    } else {
+        // No hands detected
+        document.getElementById('handsDetected').textContent = '0';
+        document.getElementById('landmarksCount').textContent = '0';
+        resetUI();
+    }
+
+    canvasCtx.restore();
+}
+
+// ==========================================
+//  DRAW HAND SKELETON
+// ==========================================
+function drawHandSkeleton(landmarks, w, h, handIdx) {
+    const color1 = handIdx === 0 ? '#818cf8' : '#c084fc';
+    const color2 = handIdx === 0 ? '#6366f1' : '#a855f7';
+
+    // Connections
+    const connections = [
+        [0,1],[1,2],[2,3],[3,4],      // Thumb
+        [0,5],[5,6],[6,7],[7,8],      // Index
+        [0,9],[9,10],[10,11],[11,12], // Middle (via wrist for simplicity we also connect 5-9,9-13,13-17)
+        [0,13],[13,14],[14,15],[15,16], // Ring
+        [0,17],[17,18],[18,19],[19,20], // Pinky
+        [5,9],[9,13],[13,17]           // Palm connections
+    ];
+
+    // Draw connections
+    canvasCtx.strokeStyle = color1;
+    canvasCtx.lineWidth = 3;
+    canvasCtx.lineCap = 'round';
+
+    for (const [i, j] of connections) {
+        const p1 = landmarks[i];
+        const p2 = landmarks[j];
+        canvasCtx.beginPath();
+        canvasCtx.moveTo(p1.x * w, p1.y * h);
+        canvasCtx.lineTo(p2.x * w, p2.y * h);
+        canvasCtx.stroke();
+    }
+
+    // Draw landmarks
+    for (let i = 0; i < landmarks.length; i++) {
+        const lm = landmarks[i];
+        const x = lm.x * w;
+        const y = lm.y * h;
+        const isTip = FINGER_TIPS.includes(i);
+        const radius = isTip ? 7 : 4;
+
+        // Outer glow
+        if (isTip) {
+            canvasCtx.beginPath();
+            canvasCtx.arc(x, y, radius + 4, 0, 2 * Math.PI);
+            canvasCtx.fillStyle = color1 + '40';
+            canvasCtx.fill();
+        }
+
+        // Main dot
+        canvasCtx.beginPath();
+        canvasCtx.arc(x, y, radius, 0, 2 * Math.PI);
+        canvasCtx.fillStyle = isTip ? '#ffffff' : color2;
+        canvasCtx.fill();
+        canvasCtx.strokeStyle = color1;
+        canvasCtx.lineWidth = 2;
+        canvasCtx.stroke();
+
+        // Label fingertips
+        if (isTip) {
+            const fingerIdx = FINGER_TIPS.indexOf(i);
+            canvasCtx.fillStyle = 'white';
+            canvasCtx.font = 'bold 11px Inter, sans-serif';
+            canvasCtx.textAlign = 'center';
+            canvasCtx.fillText(FINGER_NAMES[fingerIdx].charAt(0).toUpperCase(), x, y - 14);
+        }
+    }
+
+    // Draw wrist label
+    const wrist = landmarks[0];
+    canvasCtx.fillStyle = color1;
+    canvasCtx.font = 'bold 13px Inter, sans-serif';
+    canvasCtx.textAlign = 'center';
+    canvasCtx.fillText(`Hand ${handIdx + 1}`, wrist.x * w, wrist.y * h + 24);
+}
+
+// ==========================================
+//  COUNT FINGERS
+// ==========================================
+function countFingers(landmarks, handednessLabel) {
+    // Returns array of 5 booleans [thumb, index, middle, ring, pinky]
+    const states = [];
+
+    // --- THUMB ---
+    // The thumb is special: we check if the tip (4) is further from the palm
+    // than the IP joint (3) along the x-axis (for lateral movement).
+    // handednessLabel from MediaPipe: "Left" means actually the right hand in selfie mode
+    const thumbTip = landmarks[4];
+    const thumbIP = landmarks[3];
+    const thumbMCP = landmarks[2];
+    const wrist = landmarks[0];
+
+    // Determine thumb direction based on handedness
+    // In MediaPipe, "Right" label (in selfie = user's left hand) => thumb opens to the right in camera coords
+    // We check if thumb tip is more extended than thumb IP joint
+    if (handednessLabel === 'Right') {
+        // User's left hand (mirrored): thumb tip should be to the LEFT of IP in camera space
+        states.push(thumbTip.x < thumbIP.x);
+    } else {
+        // User's right hand (mirrored): thumb tip should be to the RIGHT of IP
+        states.push(thumbTip.x > thumbIP.x);
+    }
+
+    // --- OTHER FINGERS ---
+    // A finger is open if its TIP is above (lower y) its PIP joint
+    for (let i = 1; i < 5; i++) {
+        const tip = landmarks[FINGER_TIPS[i]];
+        const pip = landmarks[FINGER_PIPS[i]];
+        states.push(tip.y < pip.y);
+    }
+
+    return states;
+}
+
+// ==========================================
+//  UI UPDATES
+// ==========================================
+function updateHandCard(handIdx, label, count, fingerStates) {
+    const card = document.getElementById(`hand${handIdx}Card`);
+    card.style.opacity = '1';
+
+    document.getElementById(`hand${handIdx}Label`).textContent = label;
+    document.getElementById(`hand${handIdx}Count`).textContent = count;
+
+    for (let i = 0; i < 5; i++) {
+        const dot = document.getElementById(`hand${handIdx}_${FINGER_NAMES[i]}`);
+        if (fingerStates[i]) {
+            dot.className = 'finger-dot open w-10 h-10 rounded-full mx-auto mb-1.5';
+        } else {
+            dot.className = 'finger-dot closed w-10 h-10 rounded-full mx-auto mb-1.5';
+        }
+    }
+}
+
+function resetHandCard(handIdx) {
+    const card = document.getElementById(`hand${handIdx}Card`);
+    card.style.opacity = '0.4';
+    document.getElementById(`hand${handIdx}Label`).textContent = '--';
+    document.getElementById(`hand${handIdx}Count`).textContent = '0';
+    for (let i = 0; i < 5; i++) {
+        const dot = document.getElementById(`hand${handIdx}_${FINGER_NAMES[i]}`);
+        dot.className = 'finger-dot closed w-10 h-10 rounded-full mx-auto mb-1.5';
+    }
+}
+
+function updateTotalCount(total) {
+    const countEl = document.getElementById('fingerCount');
+    const emojiEl = document.getElementById('gestureEmoji');
+    const labelEl = document.getElementById('gestureLabel');
+
+    countEl.textContent = total;
+
+    const gesture = GESTURE_MAP[total] || GESTURE_MAP[10];
+    emojiEl.textContent = gesture.emoji;
+    labelEl.textContent = gesture.label;
+
+    // Add a quick scale animation
+    countEl.style.transform = 'scale(1.08)';
+    setTimeout(() => { countEl.style.transform = 'scale(1)'; }, 150);
+}
+
+function resetUI() {
+    document.getElementById('fingerCount').textContent = '0';
+    document.getElementById('gestureEmoji').textContent = '✋';
+    document.getElementById('gestureLabel').textContent = 'Show your hand!';
+    resetHandCard(0);
+    resetHandCard(1);
+}
+
+function updateStatus(type, text) {
+    const badge = document.getElementById('statusBadge');
+    const pulse = document.getElementById('statusPulse');
+    const dot = document.getElementById('statusDotInner');
+    const textEl = document.getElementById('statusText');
+
+    badge.className = `status-badge ${type === 'ready' ? 'loading' : type} border rounded-full px-4 py-1.5 text-sm font-medium flex items-center gap-2`;
+
+    if (type === 'active') {
+        pulse.className = 'pulse-ring absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75';
+        dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-green-400';
+    } else if (type === 'inactive') {
+        pulse.className = 'absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-0';
+        dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-red-400';
+    } else {
+        pulse.className = 'pulse-ring absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75';
+        dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-yellow-400';
+    }
+
+    textEl.textContent = text;
+}
+
+// ==========================================
+//  INIT
+// ==========================================
+initHands();
+</script>
+</body>
+</html>

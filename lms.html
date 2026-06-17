@@ -1,0 +1,2951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPortal - Complete Learning Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-dark {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .gradient-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .gradient-success {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        }
+
+        .gradient-warning {
+            background: linear-gradient(135deg, #ffa751 0%, #ffe259 100%);
+        }
+
+        .gradient-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: 2px solid #667eea;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .sidebar {
+            width: 280px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-item {
+            padding: 14px 20px;
+            margin: 8px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .badge-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .badge-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .badge-info {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: #f9fafb;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .table tr:hover {
+            background: #f9fafb;
+        }
+
+        .file-upload {
+            border: 2px dashed #667eea;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload:hover {
+            background: rgba(102, 126, 234, 0.05);
+            border-color: #764ba2;
+        }
+
+        .tab-button {
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            color: #6b7280;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .notification-dot {
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            position: absolute;
+            top: 5px;
+            right: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .attendance-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-present {
+            background: #10b981;
+        }
+
+        .status-absent {
+            background: #ef4444;
+        }
+
+        .status-late {
+            background: #f59e0b;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .calendar-day:hover {
+            background: #f3f4f6;
+        }
+
+        .calendar-day.has-event {
+            background: #667eea;
+            color: white;
+        }
+
+        .grade-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="glass w-full max-w-md p-8">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 gradient-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-graduation-cap text-4xl text-white"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">EduPortal LMS</h1>
+                <p class="text-gray-600">Professional Learning Management System</p>
+            </div>
+
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                    <input type="email" id="loginEmail" class="input-field" placeholder="Enter your email" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                    <input type="password" id="loginPassword" class="input-field" placeholder="Enter your password" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Login As</label>
+                    <select id="loginRole" class="input-field" required>
+                        <option value="student">Student</option>
+                        <option value="teacher">Teacher</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary w-full">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Login
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-gray-600 mb-4">Don't have an account?</p>
+                <button onclick="showRegister()" class="btn-secondary w-full">
+                    <i class="fas fa-user-plus mr-2"></i>Create New Account
+                </button>
+            </div>
+
+            <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+                <p class="text-xs font-semibold text-blue-800 mb-2">Demo Credentials:</p>
+                <p class="text-xs text-blue-700">Student: student@demo.com / password</p>
+                <p class="text-xs text-blue-700">Teacher: teacher@demo.com / password</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Screen -->
+    <div id="registerScreen" class="hidden min-h-screen flex items-center justify-center p-4">
+        <div class="glass w-full max-w-md p-8">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Create Account</h2>
+                <p class="text-gray-600">Register as a Student or Teacher</p>
+            </div>
+
+            <form id="registerForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Register As</label>
+                    <select id="registerRole" class="input-field" required onchange="toggleRoleFields()">
+                        <option value="student">Student</option>
+                        <option value="teacher">Teacher</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
+                    <input type="text" id="registerName" class="input-field" placeholder="Enter your full name" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                    <input type="email" id="registerEmail" class="input-field" placeholder="Enter your email" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                    <input type="password" id="registerPassword" class="input-field" placeholder="Create a password" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Phone Number</label>
+                    <input type="tel" id="registerPhone" class="input-field" placeholder="Enter phone number" required>
+                </div>
+                <div id="studentFields">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Roll Number</label>
+                    <input type="text" id="registerRollNo" class="input-field" placeholder="Enter roll number">
+                </div>
+                <div id="teacherFields" class="hidden">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Employee ID</label>
+                    <input type="text" id="registerEmployeeId" class="input-field" placeholder="Enter employee ID">
+                </div>
+                <div id="parentPhoneField">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Parent's Phone Number</label>
+                    <input type="tel" id="registerParentPhone" class="input-field" placeholder="Enter parent's phone number">
+                </div>
+                <button type="submit" class="btn-primary w-full">
+                    <i class="fas fa-user-plus mr-2"></i>Register
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <button onclick="showLogin()" class="btn-secondary w-full">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Login
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboardScreen" class="hidden">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="mb-8">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center">
+                        <i class="fas fa-graduation-cap text-2xl text-purple-600"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold">EduPortal</h2>
+                        <p class="text-xs opacity-80" id="userRoleBadge">Student</p>
+                    </div>
+                </div>
+                <div class="bg-white bg-opacity-20 rounded-lg p-3">
+                    <p class="text-sm font-semibold" id="sidebarUserName">John Doe</p>
+                    <p class="text-xs opacity-80" id="sidebarUserEmail">john@example.com</p>
+                </div>
+            </div>
+
+            <nav id="sidebarNav">
+                <!-- Navigation items will be loaded dynamically -->
+            </nav>
+
+            <div class="mt-8">
+                <button onclick="logout()" class="w-full bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-3 rounded-lg transition flex items-center gap-3">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Content -->
+            <div id="dashboardContent" class="content-section">
+                <!-- Will be loaded dynamically based on role -->
+            </div>
+
+            <!-- Courses Content -->
+            <div id="coursesContent" class="content-section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-white">My Courses</h2>
+                    <button id="addCourseBtn" class="btn-primary hidden" onclick="openAddCourseModal()">
+                        <i class="fas fa-plus mr-2"></i>Add Course
+                    </button>
+                </div>
+                <div id="coursesGrid" class="grid-3">
+                    <!-- Courses will be loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Assignments Content -->
+            <div id="assignmentsContent" class="content-section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-white">Assignments</h2>
+                    <button id="createAssignmentBtn" class="btn-primary hidden" onclick="openCreateAssignmentModal()">
+                        <i class="fas fa-plus mr-2"></i>Create Assignment
+                    </button>
+                </div>
+                <div id="assignmentsList">
+                    <!-- Assignments will be loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Attendance Content -->
+            <div id="attendanceContent" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-white mb-6">Attendance Management</h2>
+                <div id="attendanceArea">
+                    <!-- Attendance will be loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Students Management -->
+            <div id="studentsContent" class="content-section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-white">Students Management</h2>
+                    <button class="btn-primary" onclick="openAddStudentModal()">
+                        <i class="fas fa-user-plus mr-2"></i>Add Student
+                    </button>
+                </div>
+                <div class="card">
+                    <div class="overflow-x-auto">
+                        <table class="table" id="studentsTable">
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Parent Phone</th>
+                                    <th>Class</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody">
+                                <!-- Students will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grades Content -->
+            <div id="gradesContent" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-white mb-6">Grades & Performance</h2>
+                <div id="gradesArea">
+                    <!-- Grades will be loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Messages Content -->
+            <div id="messagesContent" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-white mb-6">Messages</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="text-xl font-bold mb-4">Inbox</h3>
+                        <div id="messagesList">
+                            <!-- Messages will be loaded dynamically -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="text-xl font-bold mb-4">Compose Message</h3>
+                        <form onsubmit="sendMessage(event)">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">To</label>
+                                    <select id="messageTo" class="input-field" required>
+                                        <option value="">Select recipient</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Subject</label>
+                                    <input type="text" id="messageSubject" class="input-field" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Message</label>
+                                    <textarea id="messageBody" class="input-field" rows="6" required></textarea>
+                                </div>
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-paper-plane mr-2"></i>Send Message
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resources Content -->
+            <div id="resourcesContent" class="content-section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-white">Learning Resources</h2>
+                    <button id="addResourceBtn" class="btn-primary hidden" onclick="openAddResourceModal()">
+                        <i class="fas fa-plus mr-2"></i>Add Resource
+                    </button>
+                </div>
+                <div id="resourcesGrid" class="grid-3">
+                    <!-- Resources will be loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Calendar Content -->
+            <div id="calendarContent" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-white mb-6">Academic Calendar</h2>
+                <div class="card">
+                    <div id="calendarView">
+                        <!-- Calendar will be loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Content -->
+            <div id="reportsContent" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-white mb-6">Reports & Analytics</h2>
+                <div id="reportsArea">
+                    <!-- Reports will be loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Settings Content -->
+            <div id="settingsContent" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-white mb-6">Settings</h2>
+                <div class="card max-w-2xl">
+                    <form onsubmit="updateProfile(event)">
+                        <div class="space-y-4">
+                            <h3 class="text-xl font-bold mb-4">Profile Settings</h3>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Full Name</label>
+                                <input type="text" id="settingsName" class="input-field" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Email</label>
+                                <input type="email" id="settingsEmail" class="input-field" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Phone</label>
+                                <input type="tel" id="settingsPhone" class="input-field" required>
+                            </div>
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-save mr-2"></i>Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Add New Student</h3>
+                <button onclick="closeModal('addStudentModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <form onsubmit="addStudent(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Full Name</label>
+                        <input type="text" id="studentName" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Email</label>
+                        <input type="email" id="studentEmail" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Roll Number</label>
+                        <input type="text" id="studentRollNo" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Phone</label>
+                        <input type="tel" id="studentPhone" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Parent's Phone</label>
+                        <input type="tel" id="studentParentPhone" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Class</label>
+                        <select id="studentClass" class="input-field" required>
+                            <option value="">Select Class</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Default Password</label>
+                        <input type="password" id="studentPassword" class="input-field" value="password" required>
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="submit" class="btn-primary flex-1">
+                            <i class="fas fa-user-plus mr-2"></i>Add Student
+                        </button>
+                        <button type="button" onclick="closeModal('addStudentModal')" class="btn-secondary flex-1">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Student Modal -->
+    <div id="editStudentModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Edit Student Details</h3>
+                <button onclick="closeModal('editStudentModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <form onsubmit="saveEditStudent(event)">
+                <div class="space-y-4">
+                    <input type="hidden" id="editStudentId">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Full Name</label>
+                        <input type="text" id="editStudentName" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Email</label>
+                        <input type="email" id="editStudentEmail" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Roll Number</label>
+                        <input type="text" id="editStudentRollNo" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Phone</label>
+                        <input type="tel" id="editStudentPhone" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Parent's Phone</label>
+                        <input type="tel" id="editStudentParentPhone" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Class</label>
+                        <select id="editStudentClass" class="input-field" required>
+                            <option value="">Select Class</option>
+                        </select>
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="submit" class="btn-primary flex-1">
+                            <i class="fas fa-save mr-2"></i>Save Changes
+                        </button>
+                        <button type="button" onclick="closeModal('editStudentModal')" class="btn-secondary flex-1">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Course Modal -->
+    <div id="addCourseModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Add New Course/Class</h3>
+                <button onclick="closeModal('addCourseModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <form onsubmit="addClass(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Course/Class Name</label>
+                        <input type="text" id="className" class="input-field" placeholder="e.g., Mathematics Grade 10" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Course Code</label>
+                        <input type="text" id="classCode" class="input-field" placeholder="e.g., MATH101" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Description</label>
+                        <textarea id="classDescription" class="input-field" rows="3" required></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Schedule</label>
+                        <input type="text" id="classSchedule" class="input-field" placeholder="e.g., Mon, Wed, Fri - 10:00 AM" required>
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="submit" class="btn-primary flex-1">
+                            <i class="fas fa-plus mr-2"></i>Add Course
+                        </button>
+                        <button type="button" onclick="closeModal('addCourseModal')" class="btn-secondary flex-1">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Assignment Modal -->
+    <div id="createAssignmentModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Create Assignment</h3>
+                <button onclick="closeModal('createAssignmentModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <form onsubmit="createAssignment(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Title</label>
+                        <input type="text" id="assignmentTitle" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Description</label>
+                        <textarea id="assignmentDescription" class="input-field" rows="4" required></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Course/Subject</label>
+                        <select id="assignmentCourse" class="input-field" required>
+                            <option value="">Select Course</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Due Date</label>
+                        <input type="date" id="assignmentDueDate" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Total Marks</label>
+                        <input type="number" id="assignmentMarks" class="input-field" min="1" required>
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="submit" class="btn-primary flex-1">
+                            <i class="fas fa-plus mr-2"></i>Create Assignment
+                        </button>
+                        <button type="button" onclick="closeModal('createAssignmentModal')" class="btn-secondary flex-1">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Submit Assignment Modal -->
+    <div id="submitAssignmentModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Submit Assignment</h3>
+                <button onclick="closeModal('submitAssignmentModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <form onsubmit="submitAssignment(event)">
+                <div class="space-y-4">
+                    <input type="hidden" id="submitAssignmentId">
+                    <div class="file-upload" onclick="document.getElementById('assignmentFile').click()">
+                        <i class="fas fa-cloud-upload-alt text-4xl text-purple-600 mb-3"></i>
+                        <p class="font-semibold text-gray-700">Click to upload or drag and drop</p>
+                        <p class="text-sm text-gray-500 mt-2">PDF, DOC, DOCX, PPT, PPTX, ZIP (Max 10MB)</p>
+                        <input type="file" id="assignmentFile" class="hidden" accept=".pdf,.doc,.docx,.ppt,.pptx,.zip" required>
+                        <p id="fileName" class="mt-3 text-sm font-semibold text-purple-600"></p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Comments (Optional)</label>
+                        <textarea id="assignmentComments" class="input-field" rows="3" placeholder="Add any comments for your teacher..."></textarea>
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="submit" class="btn-primary flex-1">
+                            <i class="fas fa-upload mr-2"></i>Submit Assignment
+                        </button>
+                        <button type="button" onclick="closeModal('submitAssignmentModal')" class="btn-secondary flex-1">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Send Message Modal -->
+    <div id="sendMessageModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Send Absence Message</h3>
+                <button onclick="closeModal('sendMessageModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <p class="text-sm font-semibold text-blue-800 mb-2">Sending to:</p>
+                    <p class="text-blue-700" id="messageParentPhone"></p>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-2">Message</label>
+                    <textarea id="smsMessage" class="input-field" rows="6" readonly></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="confirmSendSMS()" class="btn-primary flex-1">
+                        <i class="fas fa-paper-plane mr-2"></i>Send SMS
+                    </button>
+                    <button onclick="closeModal('sendMessageModal')" class="btn-secondary flex-1">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Resource Modal -->
+    <div id="addResourceModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Add Learning Resource</h3>
+                <button onclick="closeModal('addResourceModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <form onsubmit="addResource(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Resource Title</label>
+                        <input type="text" id="resourceTitle" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Type</label>
+                        <select id="resourceType" class="input-field" required>
+                            <option value="pdf">PDF Document</option>
+                            <option value="video">Video</option>
+                            <option value="link">External Link</option>
+                            <option value="presentation">Presentation</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Course</label>
+                        <select id="resourceCourse" class="input-field" required>
+                            <option value="">Select Course</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">URL/Link</label>
+                        <input type="url" id="resourceUrl" class="input-field" placeholder="https://" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Description</label>
+                        <textarea id="resourceDescription" class="input-field" rows="3"></textarea>
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="submit" class="btn-primary flex-1">
+                            <i class="fas fa-plus mr-2"></i>Add Resource
+                        </button>
+                        <button type="button" onclick="closeModal('addResourceModal')" class="btn-secondary flex-1">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Initialize localStorage with demo data
+        function initializeData() {
+            if (!localStorage.getItem('lms_initialized')) {
+                // Demo users
+                const users = [
+                    {
+                        id: 'user_1',
+                        email: 'student@demo.com',
+                        password: 'password',
+                        name: 'John Doe',
+                        role: 'student',
+                        phone: '+1234567890',
+                        rollNo: 'STU001',
+                        parentPhone: '+1234567899',
+                        class: 'class_1'
+                    },
+                    {
+                        id: 'user_2',
+                        email: 'teacher@demo.com',
+                        password: 'password',
+                        name: 'Dr. Sarah Johnson',
+                        role: 'teacher',
+                        phone: '+1234567891',
+                        employeeId: 'TCH001'
+                    }
+                ];
+
+                // Demo classes
+                const classes = [
+                    {
+                        id: 'class_1',
+                        name: 'Mathematics Grade 10',
+                        code: 'MATH101',
+                        description: 'Advanced Mathematics for Grade 10',
+                        schedule: 'Mon, Wed, Fri - 10:00 AM',
+                        teacher: 'user_2'
+                    },
+                    {
+                        id: 'class_2',
+                        name: 'Physics Grade 10',
+                        code: 'PHY101',
+                        description: 'Introduction to Physics',
+                        schedule: 'Tue, Thu - 11:00 AM',
+                        teacher: 'user_2'
+                    },
+                    {
+                        id: 'class_3',
+                        name: 'Chemistry Grade 10',
+                        code: 'CHEM101',
+                        description: 'Basic Chemistry Concepts',
+                        schedule: 'Mon, Wed - 2:00 PM',
+                        teacher: 'user_2'
+                    }
+                ];
+
+                // Demo assignments
+                const assignments = [
+                    {
+                        id: 'assign_1',
+                        title: 'Quadratic Equations Worksheet',
+                        description: 'Solve the given quadratic equations using different methods',
+                        course: 'class_1',
+                        dueDate: '2024-12-31',
+                        totalMarks: 100,
+                        createdBy: 'user_2',
+                        createdAt: new Date().toISOString()
+                    },
+                    {
+                        id: 'assign_2',
+                        title: 'Newton\'s Laws Lab Report',
+                        description: 'Complete lab report on Newton\'s three laws of motion',
+                        course: 'class_2',
+                        dueDate: '2024-12-25',
+                        totalMarks: 50,
+                        createdBy: 'user_2',
+                        createdAt: new Date().toISOString()
+                    }
+                ];
+
+                // Demo submissions
+                const submissions = [];
+
+                // Demo attendance
+                const attendance = [];
+                const today = new Date();
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date(today);
+                    date.setDate(date.getDate() - i);
+                    attendance.push({
+                        id: 'att_' + i,
+                        studentId: 'user_1',
+                        course: 'class_1',
+                        date: date.toISOString().split('T')[0],
+                        status: i % 3 === 0 ? 'absent' : (i % 5 === 0 ? 'late' : 'present')
+                    });
+                }
+
+                // Demo resources
+                const resources = [
+                    {
+                        id: 'res_1',
+                        title: 'Quadratic Equations Tutorial',
+                        type: 'video',
+                        course: 'class_1',
+                        url: 'https://www.youtube.com/watch?v=example',
+                        description: 'Complete video tutorial on quadratic equations',
+                        addedBy: 'user_2'
+                    },
+                    {
+                        id: 'res_2',
+                        title: 'Physics Formulas Cheat Sheet',
+                        type: 'pdf',
+                        course: 'class_2',
+                        url: 'https://example.com/physics-formulas.pdf',
+                        description: 'All important physics formulas in one place',
+                        addedBy: 'user_2'
+                    }
+                ];
+
+                // Demo messages
+                const messages = [];
+
+                // Save to localStorage
+                localStorage.setItem('lms_users', JSON.stringify(users));
+                localStorage.setItem('lms_classes', JSON.stringify(classes));
+                localStorage.setItem('lms_assignments', JSON.stringify(assignments));
+                localStorage.setItem('lms_submissions', JSON.stringify(submissions));
+                localStorage.setItem('lms_attendance', JSON.stringify(attendance));
+                localStorage.setItem('lms_resources', JSON.stringify(resources));
+                localStorage.setItem('lms_messages', JSON.stringify(messages));
+                localStorage.setItem('lms_initialized', 'true');
+            }
+        }
+
+        // Global variables
+        let currentUser = null;
+        let currentSection = 'dashboard';
+
+        // Initialize on load
+        initializeData();
+
+        // Toggle role fields in registration
+        function toggleRoleFields() {
+            const role = document.getElementById('registerRole').value;
+            document.getElementById('studentFields').classList.toggle('hidden', role === 'teacher');
+            document.getElementById('teacherFields').classList.toggle('hidden', role === 'student');
+            document.getElementById('parentPhoneField').classList.toggle('hidden', role === 'teacher');
+        }
+
+        // Show/Hide screens
+        function showLogin() {
+            document.getElementById('registerScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+        }
+
+        function showRegister() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('registerScreen').classList.remove('hidden');
+        }
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const role = document.getElementById('loginRole').value;
+
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password && u.role === role);
+
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('lms_currentUser', JSON.stringify(user));
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('dashboardScreen').classList.remove('hidden');
+                loadDashboard();
+            } else {
+                alert('Invalid credentials or role mismatch!');
+            }
+        });
+
+        // Register
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const role = document.getElementById('registerRole').value;
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const phone = document.getElementById('registerPhone').value;
+
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            
+            // Check if email already exists
+            if (users.some(u => u.email === email)) {
+                alert('Email already exists!');
+                return;
+            }
+
+            const newUser = {
+                id: 'user_' + Date.now(),
+                email,
+                password,
+                name,
+                role,
+                phone
+            };
+
+            if (role === 'student') {
+                newUser.rollNo = document.getElementById('registerRollNo').value;
+                newUser.parentPhone = document.getElementById('registerParentPhone').value;
+                newUser.class = 'class_1'; // Default class
+            } else {
+                newUser.employeeId = document.getElementById('registerEmployeeId').value;
+            }
+
+            users.push(newUser);
+            localStorage.setItem('lms_users', JSON.stringify(users));
+            
+            alert('Registration successful! Please login.');
+            showLogin();
+            document.getElementById('registerForm').reset();
+        });
+
+        // Load Dashboard
+        function loadDashboard() {
+            // Set user info in sidebar
+            document.getElementById('sidebarUserName').textContent = currentUser.name;
+            document.getElementById('sidebarUserEmail').textContent = currentUser.email;
+            document.getElementById('userRoleBadge').textContent = currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+
+            // Load navigation based on role
+            loadNavigation();
+            
+            // Load dashboard content
+            loadDashboardContent();
+
+            // Set settings values
+            document.getElementById('settingsName').value = currentUser.name;
+            document.getElementById('settingsEmail').value = currentUser.email;
+            document.getElementById('settingsPhone').value = currentUser.phone;
+        }
+
+        // Load Navigation
+        function loadNavigation() {
+            const nav = document.getElementById('sidebarNav');
+            let navItems = [];
+
+            if (currentUser.role === 'student') {
+                navItems = [
+                    { icon: 'fa-home', text: 'Dashboard', section: 'dashboard' },
+                    { icon: 'fa-book', text: 'My Courses', section: 'courses' },
+                    { icon: 'fa-tasks', text: 'Assignments', section: 'assignments' },
+                    { icon: 'fa-calendar-check', text: 'Attendance', section: 'attendance' },
+                    { icon: 'fa-chart-line', text: 'Grades', section: 'grades' },
+                    { icon: 'fa-book-reader', text: 'Resources', section: 'resources' },
+                    { icon: 'fa-calendar', text: 'Calendar', section: 'calendar' },
+                    { icon: 'fa-envelope', text: 'Messages', section: 'messages' },
+                    { icon: 'fa-cog', text: 'Settings', section: 'settings' }
+                ];
+            } else {
+                navItems = [
+                    { icon: 'fa-home', text: 'Dashboard', section: 'dashboard' },
+                    { icon: 'fa-book', text: 'My Courses', section: 'courses' },
+                    { icon: 'fa-tasks', text: 'Assignments', section: 'assignments' },
+                    { icon: 'fa-calendar-check', text: 'Attendance', section: 'attendance' },
+                    { icon: 'fa-users', text: 'Students', section: 'students' },
+                    { icon: 'fa-chart-bar', text: 'Reports', section: 'reports' },
+                    { icon: 'fa-book-reader', text: 'Resources', section: 'resources' },
+                    { icon: 'fa-calendar', text: 'Calendar', section: 'calendar' },
+                    { icon: 'fa-envelope', text: 'Messages', section: 'messages' },
+                    { icon: 'fa-cog', text: 'Settings', section: 'settings' }
+                ];
+            }
+
+            nav.innerHTML = navItems.map(item => `
+                <div class="sidebar-item ${item.section === 'dashboard' ? 'active' : ''}" onclick="navigateTo('${item.section}')">
+                    <i class="fas ${item.icon}"></i>
+                    <span>${item.text}</span>
+                </div>
+            `).join('');
+        }
+
+        // Navigate to section
+        function navigateTo(section) {
+            currentSection = section;
+            
+            // Update sidebar active state
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            // Hide all content sections
+            document.querySelectorAll('.content-section').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Show selected section
+            document.getElementById(section + 'Content').classList.remove('hidden');
+
+            // Load section-specific content
+            switch(section) {
+                case 'dashboard':
+                    loadDashboardContent();
+                    break;
+                case 'courses':
+                    loadCourses();
+                    break;
+                case 'assignments':
+                    loadAssignments();
+                    break;
+                case 'attendance':
+                    loadAttendance();
+                    break;
+                case 'students':
+                    loadStudents();
+                    break;
+                case 'grades':
+                    loadGrades();
+                    break;
+                case 'resources':
+                    loadResources();
+                    break;
+                case 'calendar':
+                    loadCalendar();
+                    break;
+                case 'messages':
+                    loadMessages();
+                    break;
+                case 'reports':
+                    loadReports();
+                    break;
+            }
+        }
+
+        // Load Dashboard Content
+        function loadDashboardContent() {
+            const container = document.getElementById('dashboardContent');
+            
+            if (currentUser.role === 'student') {
+                loadStudentDashboard(container);
+            } else {
+                loadTeacherDashboard(container);
+            }
+        }
+
+        // Student Dashboard
+        function loadStudentDashboard(container) {
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            const assignments = JSON.parse(localStorage.getItem('lms_assignments') || '[]');
+            const submissions = JSON.parse(localStorage.getItem('lms_submissions') || '[]');
+            const attendance = JSON.parse(localStorage.getItem('lms_attendance') || '[]');
+
+            const myClasses = classes.filter(c => currentUser.class === c.id);
+            const myAssignments = assignments.filter(a => myClasses.some(c => c.id === a.course));
+            const mySubmissions = submissions.filter(s => s.studentId === currentUser.id);
+            const myAttendance = attendance.filter(a => a.studentId === currentUser.id);
+
+            const pendingAssignments = myAssignments.filter(a => !mySubmissions.some(s => s.assignmentId === a.id));
+            
+            const presentCount = myAttendance.filter(a => a.status === 'present').length;
+            const attendancePercentage = myAttendance.length > 0 ? Math.round((presentCount / myAttendance.length) * 100) : 0;
+
+            container.innerHTML = `
+                <h2 class="text-3xl font-bold text-white mb-6">Welcome back, ${currentUser.name}!</h2>
+                
+                <div class="grid-4 mb-6">
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white text-opacity-80 mb-1">Enrolled Courses</p>
+                                <h3 class="text-4xl font-bold">${myClasses.length}</h3>
+                            </div>
+                            <i class="fas fa-book text-5xl text-white text-opacity-30"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white text-opacity-80 mb-1">Pending Assignments</p>
+                                <h3 class="text-4xl font-bold">${pendingAssignments.length}</h3>
+                            </div>
+                            <i class="fas fa-tasks text-5xl text-white text-opacity-30"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #ffa751 0%, #ffe259 100%);">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white text-opacity-80 mb-1">Attendance</p>
+                                <h3 class="text-4xl font-bold">${attendancePercentage}%</h3>
+                            </div>
+                            <i class="fas fa-calendar-check text-5xl text-white text-opacity-30"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white text-opacity-80 mb-1">Submitted Work</p>
+                                <h3 class="text-4xl font-bold">${mySubmissions.length}</h3>
+                            </div>
+                            <i class="fas fa-check-circle text-5xl text-white text-opacity-30"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2 mb-6">
+                    <div class="card">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-clock text-purple-600"></i>
+                            Upcoming Deadlines
+                        </h3>
+                        <div class="space-y-3">
+                            ${pendingAssignments.slice(0, 5).map(a => {
+                                const course = classes.find(c => c.id === a.course);
+                                const daysLeft = Math.ceil((new Date(a.dueDate) - new Date()) / (1000 * 60 * 60 * 24));
+                                return `
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                        <div class="flex-1">
+                                            <p class="font-semibold text-gray-800">${a.title}</p>
+                                            <p class="text-sm text-gray-600">${course ? course.name : 'Unknown Course'}</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="text-sm font-semibold ${daysLeft < 3 ? 'text-red-600' : 'text-purple-600'}">
+                                                ${daysLeft} days left
+                                            </p>
+                                            <p class="text-xs text-gray-500">${new Date(a.dueDate).toLocaleDateString()}</p>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('') || '<p class="text-gray-500 text-center py-4">No upcoming deadlines</p>'}
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-chart-line text-purple-600"></i>
+                            Recent Activity
+                        </h3>
+                        <div class="space-y-3">
+                            ${mySubmissions.slice(0, 5).map(s => {
+                                const assignment = assignments.find(a => a.id === s.assignmentId);
+                                return `
+                                    <div class="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+                                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                            <i class="fas fa-check text-green-600"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="font-semibold text-gray-800">Submitted Assignment</p>
+                                            <p class="text-sm text-gray-600">${assignment ? assignment.title : 'Unknown'}</p>
+                                            <p class="text-xs text-gray-500 mt-1">${new Date(s.submittedAt).toLocaleString()}</p>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('') || '<p class="text-gray-500 text-center py-4">No recent activity</p>'}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <i class="fas fa-book text-purple-600"></i>
+                        My Courses
+                    </h3>
+                    <div class="grid-3">
+                        ${myClasses.map(c => `
+                            <div class="p-4 bg-gradient-to-br from-purple-50 to-blue-50 rounded-lg border border-purple-200">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-book text-white text-xl"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h4 class="font-bold text-gray-800">${c.name}</h4>
+                                        <p class="text-xs text-gray-600">${c.code}</p>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">${c.description}</p>
+                                <div class="flex items-center gap-2 text-xs text-gray-500">
+                                    <i class="fas fa-clock"></i>
+                                    <span>${c.schedule}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Teacher Dashboard
+        function loadTeacherDashboard(container) {
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            const assignments = JSON.parse(localStorage.getItem('lms_assignments') || '[]');
+            const submissions = JSON.parse(localStorage.getItem('lms_submissions') || '[]');
+            const attendance = JSON.parse(localStorage.getItem('lms_attendance') || '[]');
+
+            const myClasses = classes.filter(c => c.teacher === currentUser.id);
+            const students = users.filter(u => u.role === 'student');
+            const myAssignments = assignments.filter(a => a.createdBy === currentUser.id);
+            const totalSubmissions = submissions.filter(s => myAssignments.some(a => a.id === s.assignmentId));
+
+            const today = new Date().toISOString().split('T')[0];
+            const todayAttendance = attendance.filter(a => a.date === today);
+
+            container.innerHTML = `
+                <h2 class="text-3xl font-bold text-white mb-6">Welcome back, ${currentUser.name}!</h2>
+                
+                <div class="grid-4 mb-6">
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white text-opacity-80 mb-1">My Courses</p>
+                                <h3 class="text-4xl font-bold">${myClasses.length}</h3>
+                            </div>
+                            <i class="fas fa-book text-5xl text-white text-opacity-30"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white text-opacity-80 mb-1">Total Students</p>
+                                <h3 class="text-4xl font-bold">${students.length}</h3>
+                            </div>
+                            <i class="fas fa-users text-5xl text-white text-opacity-30"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #ffa751 0%, #ffe259 100%);">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white text-opacity-80 mb-1">Assignments</p>
+                                <h3 class="text-4xl font-bold">${myAssignments.length}</h3>
+                            </div>
+                            <i class="fas fa-tasks text-5xl text-white text-opacity-30"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white text-opacity-80 mb-1">Submissions</p>
+                                <h3 class="text-4xl font-bold">${totalSubmissions.length}</h3>
+                            </div>
+                            <i class="fas fa-file-alt text-5xl text-white text-opacity-30"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2 mb-6">
+                    <div class="card">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-clipboard-list text-purple-600"></i>
+                            Recent Submissions
+                        </h3>
+                        <div class="space-y-3">
+                            ${totalSubmissions.slice(0, 5).map(s => {
+                                const assignment = assignments.find(a => a.id === s.assignmentId);
+                                const student = users.find(u => u.id === s.studentId);
+                                return `
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                        <div class="flex-1">
+                                            <p class="font-semibold text-gray-800">${student ? student.name : 'Unknown Student'}</p>
+                                            <p class="text-sm text-gray-600">${assignment ? assignment.title : 'Unknown'}</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="badge ${s.grade ? 'badge-success' : 'badge-warning'}">
+                                                ${s.grade ? 'Graded: ' + s.grade : 'Pending'}
+                                            </span>
+                                            <p class="text-xs text-gray-500 mt-1">${new Date(s.submittedAt).toLocaleDateString()}</p>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('') || '<p class="text-gray-500 text-center py-4">No recent submissions</p>'}
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-calendar-check text-purple-600"></i>
+                            Today's Attendance
+                        </h3>
+                        <div class="space-y-3">
+                            ${todayAttendance.length > 0 ? `
+                                <div class="grid-3 mb-4">
+                                    <div class="text-center p-3 bg-green-50 rounded-lg">
+                                        <p class="text-2xl font-bold text-green-600">${todayAttendance.filter(a => a.status === 'present').length}</p>
+                                        <p class="text-xs text-gray-600">Present</p>
+                                    </div>
+                                    <div class="text-center p-3 bg-red-50 rounded-lg">
+                                        <p class="text-2xl font-bold text-red-600">${todayAttendance.filter(a => a.status === 'absent').length}</p>
+                                        <p class="text-xs text-gray-600">Absent</p>
+                                    </div>
+                                    <div class="text-center p-3 bg-yellow-50 rounded-lg">
+                                        <p class="text-2xl font-bold text-yellow-600">${todayAttendance.filter(a => a.status === 'late').length}</p>
+                                        <p class="text-xs text-gray-600">Late</p>
+                                    </div>
+                                </div>
+                            ` : '<p class="text-gray-500 text-center py-4">No attendance marked today</p>'}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <i class="fas fa-book text-purple-600"></i>
+                        My Courses
+                    </h3>
+                    <div class="grid-3">
+                        ${myClasses.map(c => {
+                            const courseStudents = students.filter(s => s.class === c.id);
+                            const courseAssignments = assignments.filter(a => a.course === c.id);
+                            return `
+                                <div class="p-4 bg-gradient-to-br from-purple-50 to-blue-50 rounded-lg border border-purple-200">
+                                    <div class="flex items-center gap-3 mb-3">
+                                        <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-book text-white text-xl"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h4 class="font-bold text-gray-800">${c.name}</h4>
+                                            <p class="text-xs text-gray-600">${c.code}</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mb-3">${c.description}</p>
+                                    <div class="flex items-center justify-between text-xs text-gray-600">
+                                        <div class="flex items-center gap-1">
+                                            <i class="fas fa-users"></i>
+                                            <span>${courseStudents.length} students</span>
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <i class="fas fa-tasks"></i>
+                                            <span>${courseAssignments.length} assignments</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Load Courses
+        function loadCourses() {
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            const container = document.getElementById('coursesGrid');
+            
+            // Show add course button for teachers
+            document.getElementById('addCourseBtn').classList.toggle('hidden', currentUser.role !== 'teacher');
+
+            let myClasses = [];
+            if (currentUser.role === 'student') {
+                myClasses = classes.filter(c => currentUser.class === c.id);
+            } else {
+                myClasses = classes.filter(c => c.teacher === currentUser.id);
+            }
+
+            container.innerHTML = myClasses.map(c => {
+                const students = users.filter(u => u.role === 'student' && u.class === c.id);
+                const teacher = users.find(u => u.id === c.teacher);
+                return `
+                    <div class="card">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-16 h-16 bg-gradient-primary rounded-lg flex items-center justify-center">
+                                <i class="fas fa-book text-white text-2xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-bold text-gray-800">${c.name}</h3>
+                                <p class="text-sm text-gray-600">${c.code}</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-4">${c.description}</p>
+                        <div class="space-y-2 text-sm text-gray-600">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-clock text-purple-600"></i>
+                                <span>${c.schedule}</span>
+                            </div>
+                            ${currentUser.role === 'teacher' ? `
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-users text-purple-600"></i>
+                                    <span>${students.length} Students</span>
+                                </div>
+                            ` : `
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-user-tie text-purple-600"></i>
+                                    <span>${teacher ? teacher.name : 'Unknown Teacher'}</span>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('') || '<p class="text-white text-center col-span-full">No courses available</p>';
+        }
+
+        // Load Assignments
+        function loadAssignments() {
+            const assignments = JSON.parse(localStorage.getItem('lms_assignments') || '[]');
+            const submissions = JSON.parse(localStorage.getItem('lms_submissions') || '[]');
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            const container = document.getElementById('assignmentsList');
+
+            // Show create button for teachers
+            document.getElementById('createAssignmentBtn').classList.toggle('hidden', currentUser.role !== 'teacher');
+
+            if (currentUser.role === 'student') {
+                const myClasses = classes.filter(c => currentUser.class === c.id);
+                const myAssignments = assignments.filter(a => myClasses.some(c => c.id === a.course));
+                
+                const pending = myAssignments.filter(a => !submissions.some(s => s.assignmentId === a.id && s.studentId === currentUser.id));
+                const submitted = myAssignments.filter(a => submissions.some(s => s.assignmentId === a.id && s.studentId === currentUser.id));
+
+                container.innerHTML = `
+                    <div class="mb-4 flex gap-2">
+                        <button class="tab-button active" onclick="filterAssignments('all')">All (${myAssignments.length})</button>
+                        <button class="tab-button" onclick="filterAssignments('pending')">Pending (${pending.length})</button>
+                        <button class="tab-button" onclick="filterAssignments('submitted')">Submitted (${submitted.length})</button>
+                    </div>
+                    <div class="space-y-4" id="assignmentsListContainer">
+                        ${myAssignments.map(a => {
+                            const course = classes.find(c => c.id === a.course);
+                            const submission = submissions.find(s => s.assignmentId === a.id && s.studentId === currentUser.id);
+                            const daysLeft = Math.ceil((new Date(a.dueDate) - new Date()) / (1000 * 60 * 60 * 24));
+                            const isOverdue = daysLeft < 0;
+                            
+                            return `
+                                <div class="card assignment-item" data-status="${submission ? 'submitted' : (isOverdue ? 'overdue' : 'pending')}">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-3 mb-2">
+                                                <h3 class="text-xl font-bold text-gray-800">${a.title}</h3>
+                                                ${submission ? 
+                                                    (submission.grade ? 
+                                                        `<span class="badge badge-success">Graded: ${submission.grade}/${a.totalMarks}</span>` :
+                                                        `<span class="badge badge-info">Submitted</span>`) :
+                                                    (isOverdue ? 
+                                                        `<span class="badge badge-danger">Overdue</span>` :
+                                                        `<span class="badge badge-warning">Pending</span>`)
+                                                }
+                                            </div>
+                                            <p class="text-gray-600 mb-3">${a.description}</p>
+                                            <div class="flex items-center gap-4 text-sm text-gray-600">
+                                                <div class="flex items-center gap-2">
+                                                    <i class="fas fa-book text-purple-600"></i>
+                                                    <span>${course ? course.name : 'Unknown'}</span>
+                                                </div>
+                                                <div class="flex items-center gap-2">
+                                                    <i class="fas fa-calendar text-purple-600"></i>
+                                                    <span>Due: ${new Date(a.dueDate).toLocaleDateString()}</span>
+                                                </div>
+                                                <div class="flex items-center gap-2">
+                                                    <i class="fas fa-star text-purple-600"></i>
+                                                    <span>${a.totalMarks} marks</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        ${!submission && !isOverdue ? `
+                                            <button onclick="openSubmitModal('${a.id}')" class="btn-primary">
+                                                <i class="fas fa-upload mr-2"></i>Submit
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                    ${submission && submission.feedback ? `
+                                        <div class="mt-4 p-3 bg-blue-50 rounded-lg">
+                                            <p class="text-sm font-semibold text-blue-800 mb-1">Teacher Feedback:</p>
+                                            <p class="text-sm text-blue-700">${submission.feedback}</p>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('') || '<p class="text-gray-500 text-center py-8">No assignments available</p>'}
+                    </div>
+                `;
+            } else {
+                // Teacher view
+                const myAssignments = assignments.filter(a => a.createdBy === currentUser.id);
+                
+                container.innerHTML = `
+                    <div class="space-y-4">
+                        ${myAssignments.map(a => {
+                            const course = classes.find(c => c.id === a.course);
+                            const students = users.filter(u => u.role === 'student' && u.class === a.course);
+                            const assignmentSubmissions = submissions.filter(s => s.assignmentId === a.id);
+                            
+                            return `
+                                <div class="card">
+                                    <div class="flex items-start justify-between mb-4">
+                                        <div class="flex-1">
+                                            <h3 class="text-xl font-bold text-gray-800 mb-2">${a.title}</h3>
+                                            <p class="text-gray-600 mb-3">${a.description}</p>
+                                            <div class="flex items-center gap-4 text-sm text-gray-600">
+                                                <div class="flex items-center gap-2">
+                                                    <i class="fas fa-book text-purple-600"></i>
+                                                    <span>${course ? course.name : 'Unknown'}</span>
+                                                </div>
+                                                <div class="flex items-center gap-2">
+                                                    <i class="fas fa-calendar text-purple-600"></i>
+                                                    <span>Due: ${new Date(a.dueDate).toLocaleDateString()}</span>
+                                                </div>
+                                                <div class="flex items-center gap-2">
+                                                    <i class="fas fa-star text-purple-600"></i>
+                                                    <span>${a.totalMarks} marks</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="border-t pt-4">
+                                        <div class="flex items-center justify-between mb-3">
+                                            <h4 class="font-semibold text-gray-800">Submissions (${assignmentSubmissions.length}/${students.length})</h4>
+                                            <div class="progress-bar w-48">
+                                                <div class="progress-fill" style="width: ${students.length > 0 ? (assignmentSubmissions.length / students.length * 100) : 0}%"></div>
+                                            </div>
+                                        </div>
+                                        ${assignmentSubmissions.length > 0 ? `
+                                            <div class="space-y-2 max-h-64 overflow-y-auto">
+                                                ${assignmentSubmissions.map(s => {
+                                                    const student = users.find(u => u.id === s.studentId);
+                                                    return `
+                                                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                                            <div class="flex items-center gap-3">
+                                                                <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                                                                    <span class="font-bold text-purple-600">${student ? student.name.charAt(0) : '?'}</span>
+                                                                </div>
+                                                                <div>
+                                                                    <p class="font-semibold text-gray-800">${student ? student.name : 'Unknown'}</p>
+                                                                    <p class="text-xs text-gray-500">Submitted: ${new Date(s.submittedAt).toLocaleString()}</p>
+                                                                </div>
+                                                            </div>
+                                                            <div class="flex items-center gap-2">
+                                                                ${s.grade ? 
+                                                                    `<span class="badge badge-success">${s.grade}/${a.totalMarks}</span>` :
+                                                                    `<button onclick="gradeSubmission('${s.id}', '${a.id}')" class="btn-primary px-3 py-1 text-sm">
+                                                                        <i class="fas fa-edit mr-1"></i>Grade
+                                                                    </button>`
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                    `;
+                                                }).join('')}
+                                            </div>
+                                        ` : '<p class="text-gray-500 text-center text-sm py-3">No submissions yet</p>'}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('') || '<p class="text-white text-center py-8">No assignments created yet</p>'}
+                    </div>
+                `;
+            }
+        }
+
+        // Filter assignments (student view)
+        function filterAssignments(filter) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            const items = document.querySelectorAll('.assignment-item');
+            items.forEach(item => {
+                if (filter === 'all') {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = item.dataset.status === filter ? 'block' : 'none';
+                }
+            });
+        }
+
+        // Load Attendance
+        function loadAttendance() {
+            const container = document.getElementById('attendanceArea');
+            
+            if (currentUser.role === 'student') {
+                loadStudentAttendance(container);
+            } else {
+                loadTeacherAttendance(container);
+            }
+        }
+
+        // Student Attendance View
+        function loadStudentAttendance(container) {
+            const attendance = JSON.parse(localStorage.getItem('lms_attendance') || '[]');
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            
+            const myAttendance = attendance.filter(a => a.studentId === currentUser.id);
+            const myClasses = classes.filter(c => currentUser.class === c.id);
+
+            // Calculate stats
+            const stats = {};
+            myClasses.forEach(c => {
+                const courseAttendance = myAttendance.filter(a => a.course === c.id);
+                const present = courseAttendance.filter(a => a.status === 'present').length;
+                const total = courseAttendance.length;
+                stats[c.id] = {
+                    present,
+                    absent: courseAttendance.filter(a => a.status === 'absent').length,
+                    late: courseAttendance.filter(a => a.status === 'late').length,
+                    total,
+                    percentage: total > 0 ? Math.round((present / total) * 100) : 0
+                };
+            });
+
+            container.innerHTML = `
+                <div class="grid-3 mb-6">
+                    ${myClasses.map(c => `
+                        <div class="card">
+                            <h3 class="font-bold text-lg mb-4">${c.name}</h3>
+                            <div class="mb-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm text-gray-600">Attendance</span>
+                                    <span class="font-bold text-lg ${stats[c.id].percentage >= 75 ? 'text-green-600' : 'text-red-600'}">
+                                        ${stats[c.id].percentage}%
+                                    </span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${stats[c.id].percentage}%; background: ${stats[c.id].percentage >= 75 ? '#10b981' : '#ef4444'}"></div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="text-center p-2 bg-green-50 rounded">
+                                    <p class="text-xl font-bold text-green-600">${stats[c.id].present}</p>
+                                    <p class="text-xs text-gray-600">Present</p>
+                                </div>
+                                <div class="text-center p-2 bg-red-50 rounded">
+                                    <p class="text-xl font-bold text-red-600">${stats[c.id].absent}</p>
+                                    <p class="text-xs text-gray-600">Absent</p>
+                                </div>
+                                <div class="text-center p-2 bg-yellow-50 rounded">
+                                    <p class="text-xl font-bold text-yellow-600">${stats[c.id].late}</p>
+                                    <p class="text-xs text-gray-600">Late</p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="card">
+                    <h3 class="text-xl font-bold mb-4">Attendance History</h3>
+                    <div class="overflow-x-auto">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Course</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${myAttendance.sort((a, b) => new Date(b.date) - new Date(a.date)).map(a => {
+                                    const course = classes.find(c => c.id === a.course);
+                                    return `
+                                        <tr>
+                                            <td>${new Date(a.date).toLocaleDateString()}</td>
+                                            <td>${course ? course.name : 'Unknown'}</td>
+                                            <td>
+                                                <span class="badge ${
+                                                    a.status === 'present' ? 'badge-success' :
+                                                    a.status === 'absent' ? 'badge-danger' : 'badge-warning'
+                                                }">
+                                                    ${a.status.charAt(0).toUpperCase() + a.status.slice(1)}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Teacher Attendance View
+        function loadTeacherAttendance(container) {
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            const attendance = JSON.parse(localStorage.getItem('lms_attendance') || '[]');
+
+            const myClasses = classes.filter(c => c.teacher === currentUser.id);
+            const today = new Date().toISOString().split('T')[0];
+
+            container.innerHTML = `
+                <div class="card mb-6">
+                    <h3 class="text-xl font-bold mb-4">Mark Attendance</h3>
+                    <div class="grid-3 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">Select Course</label>
+                            <select id="attendanceCourse" class="input-field" onchange="loadAttendanceStudents()">
+                                <option value="">Select Course</option>
+                                ${myClasses.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">Date</label>
+                            <input type="date" id="attendanceDate" class="input-field" value="${today}">
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="saveAttendance()" class="btn-primary w-full">
+                                <i class="fas fa-save mr-2"></i>Save Attendance
+                            </button>
+                        </div>
+                    </div>
+                    <div id="attendanceStudentsList">
+                        <p class="text-gray-500 text-center py-8">Select a course to mark attendance</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="text-xl font-bold mb-4">Attendance Reports</h3>
+                    <div id="attendanceReports">
+                        ${myClasses.map(c => {
+                            const students = users.filter(u => u.role === 'student' && u.class === c.id);
+                            const courseAttendance = attendance.filter(a => a.course === c.id);
+                            
+                            return `
+                                <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+                                    <h4 class="font-bold text-lg mb-3">${c.name}</h4>
+                                    <div class="overflow-x-auto">
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Student</th>
+                                                    <th>Roll No</th>
+                                                    <th>Present</th>
+                                                    <th>Absent</th>
+                                                    <th>Late</th>
+                                                    <th>Percentage</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                ${students.map(s => {
+                                                    const studentAttendance = courseAttendance.filter(a => a.studentId === s.id);
+                                                    const present = studentAttendance.filter(a => a.status === 'present').length;
+                                                    const absent = studentAttendance.filter(a => a.status === 'absent').length;
+                                                    const late = studentAttendance.filter(a => a.status === 'late').length;
+                                                    const total = studentAttendance.length;
+                                                    const percentage = total > 0 ? Math.round((present / total) * 100) : 0;
+                                                    
+                                                    return `
+                                                        <tr>
+                                                            <td>${s.name}</td>
+                                                            <td>${s.rollNo}</td>
+                                                            <td><span class="badge badge-success">${present}</span></td>
+                                                            <td><span class="badge badge-danger">${absent}</span></td>
+                                                            <td><span class="badge badge-warning">${late}</span></td>
+                                                            <td>
+                                                                <span class="font-bold ${percentage >= 75 ? 'text-green-600' : 'text-red-600'}">
+                                                                    ${percentage}%
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                    `;
+                                                }).join('')}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Load students for attendance marking
+        function loadAttendanceStudents() {
+            const courseId = document.getElementById('attendanceCourse').value;
+            const date = document.getElementById('attendanceDate').value;
+            
+            if (!courseId) {
+                document.getElementById('attendanceStudentsList').innerHTML = 
+                    '<p class="text-gray-500 text-center py-8">Select a course to mark attendance</p>';
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            const attendance = JSON.parse(localStorage.getItem('lms_attendance') || '[]');
+            
+            const students = users.filter(u => u.role === 'student' && u.class === courseId);
+            
+            document.getElementById('attendanceStudentsList').innerHTML = `
+                <div class="overflow-x-auto">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Name</th>
+                                <th>Parent Phone</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${students.map(s => {
+                                const existingAttendance = attendance.find(a => 
+                                    a.studentId === s.id && a.course === courseId && a.date === date
+                                );
+                                const status = existingAttendance ? existingAttendance.status : 'present';
+                                
+                                return `
+                                    <tr data-student-id="${s.id}">
+                                        <td>${s.rollNo}</td>
+                                        <td>${s.name}</td>
+                                        <td>${s.parentPhone || 'N/A'}</td>
+                                        <td>
+                                            <select class="input-field attendance-status" data-student-id="${s.id}">
+                                                <option value="present" ${status === 'present' ? 'selected' : ''}>Present</option>
+                                                <option value="absent" ${status === 'absent' ? 'selected' : ''}>Absent</option>
+                                                <option value="late" ${status === 'late' ? 'selected' : ''}>Late</option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <button onclick="sendAbsentSMS('${s.id}', '${courseId}')" 
+                                                class="btn-secondary px-3 py-1 text-sm" 
+                                                ${status === 'present' ? 'disabled' : ''}>
+                                                <i class="fas fa-sms mr-1"></i>Send SMS
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            // Add event listeners to update SMS button state
+            document.querySelectorAll('.attendance-status').forEach(select => {
+                select.addEventListener('change', function() {
+                    const row = this.closest('tr');
+                    const btn = row.querySelector('button');
+                    btn.disabled = this.value === 'present';
+                });
+            });
+        }
+
+        // Save attendance
+        function saveAttendance() {
+            const courseId = document.getElementById('attendanceCourse').value;
+            const date = document.getElementById('attendanceDate').value;
+            
+            if (!courseId || !date) {
+                alert('Please select course and date');
+                return;
+            }
+
+            const attendance = JSON.parse(localStorage.getItem('lms_attendance') || '[]');
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            const course = classes.find(c => c.id === courseId);
+            
+            const statusSelects = document.querySelectorAll('.attendance-status');
+            let saved = 0;
+            
+            statusSelects.forEach(select => {
+                const studentId = select.dataset.studentId;
+                const status = select.value;
+                
+                // Remove existing attendance for this student, course, and date
+                const index = attendance.findIndex(a => 
+                    a.studentId === studentId && a.course === courseId && a.date === date
+                );
+                
+                if (index !== -1) {
+                    attendance.splice(index, 1);
+                }
+                
+                // Add new attendance record
+                attendance.push({
+                    id: 'att_' + Date.now() + '_' + studentId,
+                    studentId,
+                    course: courseId,
+                    date,
+                    status
+                });
+                
+                saved++;
+            });
+            
+            localStorage.setItem('lms_attendance', JSON.stringify(attendance));
+            alert(`Attendance saved for ${saved} students!`);
+            loadAttendance();
+        }
+
+        // Send absent SMS
+        function sendAbsentSMS(studentId, courseId) {
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            
+            const student = users.find(u => u.id === studentId);
+            const course = classes.find(c => c.id === courseId);
+            const date = document.getElementById('attendanceDate').value;
+            
+            if (!student || !course) {
+                alert('Student or course not found');
+                return;
+            }
+
+            if (!student.parentPhone) {
+                alert('Parent phone number not available for this student');
+                return;
+            }
+
+            const statusSelect = document.querySelector(`select[data-student-id="${studentId}"]`);
+            const status = statusSelect.value;
+
+            const message = `Dear Parent,\n\nThis is to inform you that your ward ${student.name} (${student.rollNo}) was marked ${status.toUpperCase()} for ${course.name} on ${new Date(date).toLocaleDateString()}.\n\nPlease contact the school if you have any concerns.\n\nRegards,\n${currentUser.name}\n${course.name} Teacher`;
+            
+            document.getElementById('messageParentPhone').textContent = student.parentPhone;
+            document.getElementById('smsMessage').value = message;
+            
+            // Store for sending
+            window.currentSMS = {
+                studentId,
+                courseId,
+                phone: student.parentPhone,
+                message
+            };
+            
+            openModal('sendMessageModal');
+        }
+
+        // Confirm send SMS
+        function confirmSendSMS() {
+            if (!window.currentSMS) return;
+            
+            // In a real app, this would call an SMS API
+            console.log('Sending SMS to:', window.currentSMS.phone);
+            console.log('Message:', window.currentSMS.message);
+            
+            alert(`SMS sent successfully to ${window.currentSMS.phone}!`);
+            closeModal('sendMessageModal');
+            window.currentSMS = null;
+        }
+
+        // Load Students (Teacher only)
+        function loadStudents() {
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            
+            const students = users.filter(u => u.role === 'student');
+            const tbody = document.getElementById('studentsTableBody');
+            
+            tbody.innerHTML = students.map(s => {
+                const studentClass = classes.find(c => c.id === s.class);
+                return `
+                    <tr>
+                        <td>${s.rollNo}</td>
+                        <td>${s.name}</td>
+                        <td>${s.email}</td>
+                        <td>${s.phone}</td>
+                        <td>${s.parentPhone || 'N/A'}</td>
+                        <td>${studentClass ? studentClass.name : 'Not Assigned'}</td>
+                        <td>
+                            <button onclick="editStudent('${s.id}')" class="btn-secondary px-3 py-1 text-sm mr-2">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="deleteStudent('${s.id}')" class="btn-secondary px-3 py-1 text-sm" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border: none;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('') || '<tr><td colspan="7" class="text-center text-gray-500 py-4">No students found</td></tr>';
+        }
+
+        // Load Grades
+        function loadGrades() {
+            const container = document.getElementById('gradesArea');
+            const submissions = JSON.parse(localStorage.getItem('lms_submissions') || '[]');
+            const assignments = JSON.parse(localStorage.getItem('lms_assignments') || '[]');
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            
+            if (currentUser.role === 'student') {
+                const mySubmissions = submissions.filter(s => s.studentId === currentUser.id && s.grade);
+                
+                // Calculate stats
+                let totalMarks = 0;
+                let obtainedMarks = 0;
+                
+                mySubmissions.forEach(s => {
+                    const assignment = assignments.find(a => a.id === s.assignmentId);
+                    if (assignment) {
+                        totalMarks += assignment.totalMarks;
+                        obtainedMarks += s.grade;
+                    }
+                });
+                
+                const percentage = totalMarks > 0 ? Math.round((obtainedMarks / totalMarks) * 100) : 0;
+                const grade = percentage >= 90 ? 'A+' : percentage >= 80 ? 'A' : percentage >= 70 ? 'B' : percentage >= 60 ? 'C' : percentage >= 50 ? 'D' : 'F';
+                
+                container.innerHTML = `
+                    <div class="card mb-6">
+                        <h3 class="text-xl font-bold mb-4">Overall Performance</h3>
+                        <div class="grid-4">
+                            <div class="text-center p-6 bg-gradient-primary rounded-lg text-white">
+                                <p class="text-sm opacity-80 mb-2">Overall Grade</p>
+                                <p class="text-5xl font-bold">${grade}</p>
+                            </div>
+                            <div class="text-center p-6 bg-gradient-success rounded-lg text-white">
+                                <p class="text-sm opacity-80 mb-2">Percentage</p>
+                                <p class="text-5xl font-bold">${percentage}%</p>
+                            </div>
+                            <div class="text-center p-6 bg-gradient-warning rounded-lg text-white">
+                                <p class="text-sm opacity-80 mb-2">Total Marks</p>
+                                <p class="text-5xl font-bold">${obtainedMarks}/${totalMarks}</p>
+                            </div>
+                            <div class="text-center p-6 bg-gradient-danger rounded-lg text-white">
+                                <p class="text-sm opacity-80 mb-2">Graded</p>
+                                <p class="text-5xl font-bold">${mySubmissions.length}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="text-xl font-bold mb-4">Grade Details</h3>
+                        <div class="space-y-3">
+                            ${mySubmissions.map(s => {
+                                const assignment = assignments.find(a => a.id === s.assignmentId);
+                                const course = classes.find(c => c.id === assignment.course);
+                                const percentage = (s.grade / assignment.totalMarks) * 100;
+                                
+                                return `
+                                    <div class="grade-item">
+                                        <div class="flex-1">
+                                            <p class="font-semibold text-gray-800">${assignment.title}</p>
+                                            <p class="text-sm text-gray-600">${course ? course.name : 'Unknown'}</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="text-2xl font-bold ${percentage >= 75 ? 'text-green-600' : percentage >= 50 ? 'text-yellow-600' : 'text-red-600'}">
+                                                ${s.grade}/${assignment.totalMarks}
+                                            </p>
+                                            <div class="progress-bar w-32 mt-2">
+                                                <div class="progress-fill" style="width: ${percentage}%; background: ${percentage >= 75 ? '#10b981' : percentage >= 50 ? '#f59e0b' : '#ef4444'}"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('') || '<p class="text-gray-500 text-center py-8">No graded assignments yet</p>'}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Load Resources
+        function loadResources() {
+            const resources = JSON.parse(localStorage.getItem('lms_resources') || '[]');
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            const container = document.getElementById('resourcesGrid');
+            
+            document.getElementById('addResourceBtn').classList.toggle('hidden', currentUser.role !== 'teacher');
+            
+            let myResources = [];
+            if (currentUser.role === 'student') {
+                myResources = resources.filter(r => currentUser.class === r.course);
+            } else {
+                const myClasses = classes.filter(c => c.teacher === currentUser.id);
+                myResources = resources.filter(r => myClasses.some(c => c.id === r.course));
+            }
+            
+            const icons = {
+                pdf: 'fa-file-pdf',
+                video: 'fa-video',
+                link: 'fa-link',
+                presentation: 'fa-file-powerpoint'
+            };
+            
+            container.innerHTML = myResources.map(r => {
+                const course = classes.find(c => c.id === r.course);
+                return `
+                    <div class="card">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <i class="fas ${icons[r.type] || 'fa-file'} text-2xl text-purple-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-gray-800">${r.title}</h3>
+                                <p class="text-xs text-gray-600">${r.type.toUpperCase()}</p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-3">${r.description || 'No description'}</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-500">${course ? course.name : 'Unknown'}</span>
+                            <a href="${r.url}" target="_blank" class="btn-primary px-4 py-2 text-sm">
+                                <i class="fas fa-external-link-alt mr-2"></i>Open
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('') || '<p class="text-white text-center col-span-full">No resources available</p>';
+        }
+
+        // Load Calendar
+        function loadCalendar() {
+            const container = document.getElementById('calendarView');
+            const today = new Date();
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+            
+            const monthNames = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"];
+            
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            
+            const assignments = JSON.parse(localStorage.getItem('lms_assignments') || '[]');
+            const eventDates = assignments.map(a => new Date(a.dueDate).getDate());
+            
+            let calendarHTML = `
+                <div class="mb-6">
+                    <h3 class="text-2xl font-bold text-center">${monthNames[currentMonth]} ${currentYear}</h3>
+                </div>
+                <div class="calendar-grid mb-4">
+                    ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => 
+                        `<div class="text-center font-semibold text-gray-600">${day}</div>`
+                    ).join('')}
+                </div>
+                <div class="calendar-grid">
+            `;
+            
+            // Empty cells before first day
+            for (let i = 0; i < firstDay; i++) {
+                calendarHTML += '<div></div>';
+            }
+            
+            // Days of month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const isToday = day === today.getDate();
+                const hasEvent = eventDates.includes(day);
+                calendarHTML += `
+                    <div class="calendar-day ${isToday ? 'bg-purple-600 text-white' : ''} ${hasEvent && !isToday ? 'has-event' : ''}">
+                        ${day}
+                    </div>
+                `;
+            }
+            
+            calendarHTML += '</div>';
+            
+            container.innerHTML = calendarHTML;
+        }
+
+        // Load Messages
+        function loadMessages() {
+            const messages = JSON.parse(localStorage.getItem('lms_messages') || '[]');
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            
+            const myMessages = messages.filter(m => m.to === currentUser.id);
+            const messagesList = document.getElementById('messagesList');
+            
+            messagesList.innerHTML = myMessages.map(m => {
+                const sender = users.find(u => u.id === m.from);
+                return `
+                    <div class="p-4 bg-gray-50 rounded-lg mb-3 hover:bg-gray-100 cursor-pointer">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                                <span class="font-bold text-purple-600">${sender ? sender.name.charAt(0) : '?'}</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-1">
+                                    <p class="font-semibold text-gray-800">${sender ? sender.name : 'Unknown'}</p>
+                                    <p class="text-xs text-gray-500">${new Date(m.sentAt).toLocaleDateString()}</p>
+                                </div>
+                                <p class="text-sm font-semibold text-gray-700 mb-1">${m.subject}</p>
+                                <p class="text-sm text-gray-600">${m.message.substring(0, 100)}...</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('') || '<p class="text-gray-500 text-center py-8">No messages</p>';
+            
+            // Load users for compose dropdown
+            const messageTo = document.getElementById('messageTo');
+            const recipients = currentUser.role === 'student' ? 
+                users.filter(u => u.role === 'teacher') :
+                users.filter(u => u.role === 'student');
+            
+            messageTo.innerHTML = '<option value="">Select recipient</option>' +
+                recipients.map(u => `<option value="${u.id}">${u.name} (${u.role})</option>`).join('');
+        }
+
+        // Load Reports (Teacher only)
+        function loadReports() {
+            const container = document.getElementById('reportsArea');
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            const assignments = JSON.parse(localStorage.getItem('lms_assignments') || '[]');
+            const submissions = JSON.parse(localStorage.getItem('lms_submissions') || '[]');
+            const attendance = JSON.parse(localStorage.getItem('lms_attendance') || '[]');
+            
+            const students = users.filter(u => u.role === 'student');
+            const myClasses = classes.filter(c => c.teacher === currentUser.id);
+            const myAssignments = assignments.filter(a => a.createdBy === currentUser.id);
+            
+            container.innerHTML = `
+                <div class="grid-3 mb-6">
+                    <div class="card">
+                        <h3 class="font-bold mb-4">Assignment Statistics</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Total Assignments:</span>
+                                <span class="font-bold">${myAssignments.length}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Total Submissions:</span>
+                                <span class="font-bold">${submissions.length}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Graded:</span>
+                                <span class="font-bold">${submissions.filter(s => s.grade).length}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="font-bold mb-4">Attendance Overview</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Present:</span>
+                                <span class="font-bold text-green-600">${attendance.filter(a => a.status === 'present').length}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Absent:</span>
+                                <span class="font-bold text-red-600">${attendance.filter(a => a.status === 'absent').length}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Late:</span>
+                                <span class="font-bold text-yellow-600">${attendance.filter(a => a.status === 'late').length}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="font-bold mb-4">Class Overview</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Total Classes:</span>
+                                <span class="font-bold">${myClasses.length}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Total Students:</span>
+                                <span class="font-bold">${students.length}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function openAddStudentModal() {
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            const myClasses = classes.filter(c => c.teacher === currentUser.id);
+            
+            document.getElementById('studentClass').innerHTML = 
+                '<option value="">Select Class</option>' +
+                myClasses.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            
+            openModal('addStudentModal');
+        }
+
+        function openAddCourseModal() {
+            openModal('addCourseModal');
+        }
+
+        function openCreateAssignmentModal() {
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            const myClasses = classes.filter(c => c.teacher === currentUser.id);
+            
+            document.getElementById('assignmentCourse').innerHTML = 
+                '<option value="">Select Course</option>' +
+                myClasses.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            
+            openModal('createAssignmentModal');
+        }
+
+        function openSubmitModal(assignmentId) {
+            document.getElementById('submitAssignmentId').value = assignmentId;
+            document.getElementById('assignmentFile').value = '';
+            document.getElementById('fileName').textContent = '';
+            document.getElementById('assignmentComments').value = '';
+            openModal('submitAssignmentModal');
+        }
+
+        function openAddResourceModal() {
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            const myClasses = classes.filter(c => c.teacher === currentUser.id);
+            
+            document.getElementById('resourceCourse').innerHTML = 
+                '<option value="">Select Course</option>' +
+                myClasses.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            
+            openModal('addResourceModal');
+        }
+
+        // File upload display
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('assignmentFile');
+            if (fileInput) {
+                fileInput.addEventListener('change', function() {
+                    const fileName = this.files[0] ? this.files[0].name : '';
+                    document.getElementById('fileName').textContent = fileName;
+                });
+            }
+        });
+
+        // Add Student
+        function addStudent(e) {
+            e.preventDefault();
+            
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            
+            const newStudent = {
+                id: 'user_' + Date.now(),
+                name: document.getElementById('studentName').value,
+                email: document.getElementById('studentEmail').value,
+                rollNo: document.getElementById('studentRollNo').value,
+                phone: document.getElementById('studentPhone').value,
+                parentPhone: document.getElementById('studentParentPhone').value,
+                class: document.getElementById('studentClass').value,
+                password: document.getElementById('studentPassword').value,
+                role: 'student'
+            };
+            
+            if (users.some(u => u.email === newStudent.email)) {
+                alert('Email already exists!');
+                return;
+            }
+            
+            users.push(newStudent);
+            localStorage.setItem('lms_users', JSON.stringify(users));
+            
+            alert('Student added successfully!');
+            closeModal('addStudentModal');
+            loadStudents();
+            e.target.reset();
+        }
+
+        // Edit Student
+        function editStudent(studentId) {
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            const student = users.find(u => u.id === studentId);
+            
+            if (!student) {
+                alert('Student not found!');
+                return;
+            }
+            
+            // Populate edit form with student data
+            document.getElementById('editStudentId').value = student.id;
+            document.getElementById('editStudentName').value = student.name;
+            document.getElementById('editStudentEmail').value = student.email;
+            document.getElementById('editStudentRollNo').value = student.rollNo;
+            document.getElementById('editStudentPhone').value = student.phone;
+            document.getElementById('editStudentParentPhone').value = student.parentPhone || '';
+            
+            // Load classes for current teacher
+            const myClasses = classes.filter(c => c.teacher === currentUser.id);
+            document.getElementById('editStudentClass').innerHTML = 
+                '<option value="">Select Class</option>' +
+                myClasses.map(c => `<option value="${c.id}" ${c.id === student.class ? 'selected' : ''}>${c.name}</option>`).join('');
+            
+            openModal('editStudentModal');
+        }
+
+        // Save Edit Student
+        function saveEditStudent(e) {
+            e.preventDefault();
+            
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            const studentId = document.getElementById('editStudentId').value;
+            const studentIndex = users.findIndex(u => u.id === studentId);
+            
+            if (studentIndex === -1) {
+                alert('Student not found!');
+                return;
+            }
+            
+            // Check if new email already exists (excluding current student)
+            const newEmail = document.getElementById('editStudentEmail').value;
+            if (users.some(u => u.email === newEmail && u.id !== studentId)) {
+                alert('Email already exists!');
+                return;
+            }
+            
+            // Update student details
+            users[studentIndex].name = document.getElementById('editStudentName').value;
+            users[studentIndex].email = newEmail;
+            users[studentIndex].rollNo = document.getElementById('editStudentRollNo').value;
+            users[studentIndex].phone = document.getElementById('editStudentPhone').value;
+            users[studentIndex].parentPhone = document.getElementById('editStudentParentPhone').value;
+            users[studentIndex].class = document.getElementById('editStudentClass').value;
+            
+            localStorage.setItem('lms_users', JSON.stringify(users));
+            
+            alert('Student details updated successfully!');
+            closeModal('editStudentModal');
+            loadStudents();
+            e.target.reset();
+        }
+
+        // Delete Student
+        function deleteStudent(studentId) {
+            if (!confirm('Are you sure you want to delete this student? This action cannot be undone.')) {
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            const submissions = JSON.parse(localStorage.getItem('lms_submissions') || '[]');
+            const attendance = JSON.parse(localStorage.getItem('lms_attendance') || '[]');
+            
+            // Remove student from users
+            const updatedUsers = users.filter(u => u.id !== studentId);
+            
+            // Remove student submissions
+            const updatedSubmissions = submissions.filter(s => s.studentId !== studentId);
+            
+            // Remove student attendance records
+            const updatedAttendance = attendance.filter(a => a.studentId !== studentId);
+            
+            localStorage.setItem('lms_users', JSON.stringify(updatedUsers));
+            localStorage.setItem('lms_submissions', JSON.stringify(updatedSubmissions));
+            localStorage.setItem('lms_attendance', JSON.stringify(updatedAttendance));
+            
+            alert('Student deleted successfully!');
+            loadStudents();
+        }
+
+        // Add Class/Course
+        function addClass(e) {
+            e.preventDefault();
+            
+            const classes = JSON.parse(localStorage.getItem('lms_classes') || '[]');
+            
+            const newClass = {
+                id: 'class_' + Date.now(),
+                name: document.getElementById('className').value,
+                code: document.getElementById('classCode').value,
+                description: document.getElementById('classDescription').value,
+                schedule: document.getElementById('classSchedule').value,
+                teacher: currentUser.id
+            };
+            
+            classes.push(newClass);
+            localStorage.setItem('lms_classes', JSON.stringify(classes));
+            
+            alert('Course added successfully!');
+            closeModal('addCourseModal');
+            loadCourses();
+            e.target.reset();
+        }
+
+        // Create Assignment
+        function createAssignment(e) {
+            e.preventDefault();
+            
+            const assignments = JSON.parse(localStorage.getItem('lms_assignments') || '[]');
+            
+            const newAssignment = {
+                id: 'assign_' + Date.now(),
+                title: document.getElementById('assignmentTitle').value,
+                description: document.getElementById('assignmentDescription').value,
+                course: document.getElementById('assignmentCourse').value,
+                dueDate: document.getElementById('assignmentDueDate').value,
+                totalMarks: parseInt(document.getElementById('assignmentMarks').value),
+                createdBy: currentUser.id,
+                createdAt: new Date().toISOString()
+            };
+            
+            assignments.push(newAssignment);
+            localStorage.setItem('lms_assignments', JSON.stringify(assignments));
+            
+            alert('Assignment created successfully!');
+            closeModal('createAssignmentModal');
+            loadAssignments();
+            e.target.reset();
+        }
+
+        // Submit Assignment
+        function submitAssignment(e) {
+            e.preventDefault();
+            
+            const submissions = JSON.parse(localStorage.getItem('lms_submissions') || '[]');
+            const file = document.getElementById('assignmentFile').files[0];
+            
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+            
+            const newSubmission = {
+                id: 'sub_' + Date.now(),
+                assignmentId: document.getElementById('submitAssignmentId').value,
+                studentId: currentUser.id,
+                fileName: file.name,
+                fileSize: file.size,
+                comments: document.getElementById('assignmentComments').value,
+                submittedAt: new Date().toISOString()
+            };
+            
+            submissions.push(newSubmission);
+            localStorage.setItem('lms_submissions', JSON.stringify(submissions));
+            
+            alert('Assignment submitted successfully!');
+            closeModal('submitAssignmentModal');
+            loadAssignments();
+        }
+
+        // Add Resource
+        function addResource(e) {
+            e.preventDefault();
+            
+            const resources = JSON.parse(localStorage.getItem('lms_resources') || '[]');
+            
+            const newResource = {
+                id: 'res_' + Date.now(),
+                title: document.getElementById('resourceTitle').value,
+                type: document.getElementById('resourceType').value,
+                course: document.getElementById('resourceCourse').value,
+                url: document.getElementById('resourceUrl').value,
+                description: document.getElementById('resourceDescription').value,
+                addedBy: currentUser.id,
+                addedAt: new Date().toISOString()
+            };
+            
+            resources.push(newResource);
+            localStorage.setItem('lms_resources', JSON.stringify(resources));
+            
+            alert('Resource added successfully!');
+            closeModal('addResourceModal');
+            loadResources();
+            e.target.reset();
+        }
+
+        // Send Message
+        function sendMessage(e) {
+            e.preventDefault();
+            
+            const messages = JSON.parse(localStorage.getItem('lms_messages') || '[]');
+            
+            const newMessage = {
+                id: 'msg_' + Date.now(),
+                from: currentUser.id,
+                to: document.getElementById('messageTo').value,
+                subject: document.getElementById('messageSubject').value,
+                message: document.getElementById('messageBody').value,
+                sentAt: new Date().toISOString()
+            };
+            
+            messages.push(newMessage);
+            localStorage.setItem('lms_messages', JSON.stringify(messages));
+            
+            alert('Message sent successfully!');
+            document.getElementById('messageTo').value = '';
+            document.getElementById('messageSubject').value = '';
+            document.getElementById('messageBody').value = '';
+        }
+
+        // Update Profile
+        function updateProfile(e) {
+            e.preventDefault();
+            
+            const users = JSON.parse(localStorage.getItem('lms_users') || '[]');
+            const index = users.findIndex(u => u.id === currentUser.id);
+            
+            if (index !== -1) {
+                users[index].name = document.getElementById('settingsName').value;
+                users[index].email = document.getElementById('settingsEmail').value;
+                users[index].phone = document.getElementById('settingsPhone').value;
+                
+                currentUser = users[index];
+                localStorage.setItem('lms_users', JSON.stringify(users));
+                localStorage.setItem('lms_currentUser', JSON.stringify(currentUser));
+                
+                alert('Profile updated successfully!');
+                loadDashboard();
+            }
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('lms_currentUser');
+                currentUser = null;
+                document.getElementById('dashboardScreen').classList.add('hidden');
+                document.getElementById('loginScreen').classList.remove('hidden');
+                document.getElementById('loginForm').reset();
+            }
+        }
+
+        // Check if user is already logged in
+        const savedUser = localStorage.getItem('lms_currentUser');
+        if (savedUser) {
+            currentUser = JSON.parse(savedUser);
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.remove('hidden');
+            loadDashboard();
+        }
+    </script>
+</body>
+</html>

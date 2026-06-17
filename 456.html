@@ -1,0 +1,1443 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS — Facial Recognition System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        :root{
+            --bg:#030508;--panel:#0a0e14;--panel2:#0d1117;
+            --cyan:#00f0ff;--cyanDark:#00a8b3;--magenta:#ff00aa;--magentaLight:#ff66cc;
+            --lime:#39ff14;--orange:#ff6b00;--gold:#ffd700;
+            --text:#c5d1de;--textDim:#5a6a7a;
+        }
+        html{scroll-behavior:smooth;}
+        body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+        ::selection{background:rgba(0,240,255,.3);color:#fff;}
+
+        /* === PARTICLES === */
+        #particles{position:fixed;inset:0;z-index:0;pointer-events:none;}
+        .particle{position:absolute;width:2px;height:2px;background:var(--cyan);border-radius:50%;opacity:0;animation:float-up linear infinite;}
+        @keyframes float-up{
+            0%{opacity:0;transform:translateY(100vh) scale(0);}
+            10%{opacity:1;}
+            90%{opacity:1;}
+            100%{opacity:0;transform:translateY(-10vh) scale(1);}
+        }
+
+        /* === HEX GRID === */
+        .hex-grid{
+            position:fixed;inset:0;z-index:0;
+            background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2300f0ff' fill-opacity='0.03'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9zM0 15l12.98-7.5V0h-2v6.35L0 12.69v2.3zm0 18.5L12.98 41v8h-2v-6.85L0 35.81v-2.3zM15 0v7.5L27.99 15H28v-2.31h-.01L17 6.35V0h-2zm0 49v-8l12.99-7.5H28v2.31h-.01L17 42.15V49h-2z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events:none;
+        }
+
+        /* === SCAN LINES === */
+        .scanlines{
+            position:fixed;inset:0;z-index:1;pointer-events:none;
+            background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);
+        }
+        .scanlines::after{
+            content:'';position:absolute;inset:0;
+            background:linear-gradient(transparent 50%,rgba(0,240,255,.01) 50%);
+            background-size:100% 4px;
+            animation:scanline 8s linear infinite;
+        }
+        @keyframes scanline{0%{background-position:0 0;}100%{background-position:0 100vh;}}
+
+        /* === HEADER === */
+        .header{
+            position:sticky;top:0;z-index:100;
+            background:linear-gradient(180deg,rgba(3,5,8,.98) 0%,rgba(3,5,8,.9) 100%);
+            border-bottom:1px solid rgba(0,240,255,.15);
+            padding:0 24px;height:70px;
+            display:flex;align-items:center;justify-content:space-between;
+            backdrop-filter:blur(20px);
+        }
+        .header::after{
+            content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;
+            background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+            animation:glow-line 3s ease-in-out infinite;
+        }
+        @keyframes glow-line{0%,100%{opacity:.5;}50%{opacity:1;}}
+
+        .logo{display:flex;align-items:center;gap:14px;}
+        .logo-hex{
+            width:46px;height:46px;position:relative;
+            display:flex;align-items:center;justify-content:center;
+        }
+        .logo-hex::before{
+            content:'';position:absolute;inset:0;
+            background:linear-gradient(135deg,var(--cyan),var(--magenta));
+            clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+            animation:hex-rotate 10s linear infinite;
+        }
+        @keyframes hex-rotate{0%{filter:hue-rotate(0deg);}100%{filter:hue-rotate(360deg);}}
+        .logo-hex::after{
+            content:'';position:absolute;inset:3px;background:var(--bg);
+            clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+        }
+        .logo-hex span{position:relative;z-index:1;font-family:'Orbitron',sans-serif;font-weight:900;font-size:.85rem;color:var(--cyan);}
+
+        .logo-text{font-family:'Orbitron',sans-serif;}
+        .logo-text h1{font-size:1.3rem;font-weight:800;color:#fff;letter-spacing:3px;text-shadow:0 0 20px rgba(0,240,255,.5);}
+        .logo-text p{font-size:.65rem;color:var(--textDim);letter-spacing:4px;text-transform:uppercase;margin-top:2px;}
+
+        .header-right{display:flex;align-items:center;gap:16px;}
+        .status-box{
+            display:flex;align-items:center;gap:10px;
+            background:rgba(0,240,255,.05);
+            border:1px solid rgba(0,240,255,.15);
+            padding:8px 16px;
+            clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+        }
+        .status-dot{width:8px;height:8px;background:var(--magenta);border-radius:50%;transition:.3s;}
+        .status-dot.on{background:var(--lime);box-shadow:0 0 15px var(--lime);animation:pulse 2s infinite;}
+        @keyframes pulse{0%,100%{box-shadow:0 0 5px var(--lime);}50%{box-shadow:0 0 20px var(--lime),0 0 30px var(--lime);}}
+        .status-box span{font-family:'Share Tech Mono',monospace;font-size:.75rem;color:var(--cyan);}
+
+        .clock-display{
+            font-family:'Share Tech Mono',monospace;font-size:.9rem;
+            color:var(--cyan);letter-spacing:2px;
+            text-shadow:0 0 10px rgba(0,240,255,.5);
+        }
+
+        /* === NAV === */
+        .nav{
+            display:flex;gap:0;
+            background:rgba(10,14,20,.95);
+            border-bottom:1px solid rgba(0,240,255,.1);
+            position:sticky;top:70px;z-index:99;
+        }
+        .nav button{
+            flex:1;padding:16px 20px;border:none;background:none;cursor:pointer;
+            font-family:'Rajdhani',sans-serif;font-size:.9rem;font-weight:600;
+            color:var(--textDim);letter-spacing:1px;text-transform:uppercase;
+            transition:.3s;position:relative;display:flex;align-items:center;justify-content:center;gap:10px;
+            border-right:1px solid rgba(0,240,255,.05);
+        }
+        .nav button:last-child{border-right:none;}
+        .nav button:hover{color:var(--cyan);background:rgba(0,240,255,.03);}
+        .nav button.active{color:var(--cyan);background:rgba(0,240,255,.08);}
+        .nav button.active::after{
+            content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+            background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+            box-shadow:0 0 20px var(--cyan);
+        }
+        .nav button .icon{font-size:1.1rem;}
+        .nav .count{
+            background:var(--magenta);color:#fff;font-size:.65rem;font-weight:700;
+            padding:2px 7px;border-radius:3px;font-family:'Share Tech Mono',monospace;
+        }
+
+        /* === MAIN === */
+        .main{position:relative;z-index:2;max-width:1150px;margin:0 auto;padding:30px 20px 80px;}
+        .tab{display:none;animation:glitch-in .5s ease-out;}
+        .tab.active{display:block;}
+        @keyframes glitch-in{
+            0%{opacity:0;transform:translateX(-20px);filter:blur(10px);}
+            50%{opacity:1;transform:translateX(5px);}
+            100%{transform:translateX(0);filter:blur(0);}
+        }
+
+        /* === CYBER CARD === */
+        .cyber-card{
+            background:linear-gradient(135deg,rgba(10,14,20,.95),rgba(13,17,23,.9));
+            border:1px solid rgba(0,240,255,.12);
+            position:relative;padding:24px;margin-bottom:20px;
+            clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));
+        }
+        .cyber-card::before{
+            content:'';position:absolute;top:0;right:0;width:20px;height:20px;
+            background:linear-gradient(135deg,transparent 50%,var(--cyan) 50%);opacity:.5;
+        }
+        .cyber-card::after{
+            content:'';position:absolute;bottom:0;left:0;width:20px;height:20px;
+            background:linear-gradient(315deg,transparent 50%,var(--cyan) 50%);opacity:.3;
+        }
+        .cyber-card.magenta{border-color:rgba(255,0,170,.2);}
+        .cyber-card.magenta::before,.cyber-card.magenta::after{background:linear-gradient(135deg,transparent 50%,var(--magenta) 50%);}
+
+        .card-header{
+            display:flex;align-items:center;gap:12px;margin-bottom:20px;
+            padding-bottom:14px;border-bottom:1px solid rgba(0,240,255,.08);
+        }
+        .card-header h2{
+            font-family:'Orbitron',sans-serif;font-size:.95rem;font-weight:700;
+            color:var(--cyan);letter-spacing:2px;text-transform:uppercase;
+        }
+        .card-header .tag{
+            font-family:'Share Tech Mono',monospace;font-size:.6rem;
+            background:rgba(0,240,255,.1);color:var(--cyan);
+            padding:3px 10px;border:1px solid rgba(0,240,255,.2);
+        }
+
+        /* === CAMERA === */
+        .cam-container{
+            position:relative;max-width:620px;margin:0 auto;
+            background:#000;border:2px solid rgba(0,240,255,.3);
+            overflow:hidden;
+        }
+        .cam-container::before{
+            content:'';position:absolute;inset:-2px;z-index:5;pointer-events:none;
+            border:2px solid transparent;
+            background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,var(--cyan),var(--magenta),var(--cyan)) border-box;
+            animation:border-glow 4s linear infinite;
+        }
+        @keyframes border-glow{0%,100%{opacity:1;}50%{opacity:.6;}}
+        .cam-container video{width:100%;display:block;transform:scaleX(-1);}
+        .cam-container canvas{position:absolute;top:0;left:0;width:100%;height:100%;transform:scaleX(-1);z-index:3;}
+
+        .cam-overlay{
+            position:absolute;inset:0;z-index:4;pointer-events:none;
+            border:1px solid rgba(0,240,255,.1);
+        }
+        /* Corner brackets */
+        .cam-corner{position:absolute;width:40px;height:40px;border:2px solid var(--cyan);opacity:.7;}
+        .cam-corner.tl{top:10px;left:10px;border-right:none;border-bottom:none;}
+        .cam-corner.tr{top:10px;right:10px;border-left:none;border-bottom:none;}
+        .cam-corner.bl{bottom:10px;left:10px;border-right:none;border-top:none;}
+        .cam-corner.br{bottom:10px;right:10px;border-left:none;border-top:none;}
+
+        .cam-scanline{
+            position:absolute;left:0;right:0;height:3px;
+            background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+            box-shadow:0 0 20px var(--cyan);
+            animation:scan-move 3s ease-in-out infinite;
+            z-index:4;opacity:.6;
+        }
+        @keyframes scan-move{0%,100%{top:10%;}50%{top:90%;}}
+
+        .cam-hud-top{
+            position:absolute;top:12px;left:12px;right:12px;z-index:6;
+            display:flex;justify-content:space-between;align-items:flex-start;
+        }
+        .cam-badge{
+            background:rgba(0,0,0,.7);border:1px solid rgba(0,240,255,.3);
+            padding:6px 12px;font-family:'Share Tech Mono',monospace;font-size:.7rem;
+            color:var(--cyan);display:flex;align-items:center;gap:8px;
+        }
+        .cam-badge .rec{width:6px;height:6px;background:var(--magenta);border-radius:50%;}
+        .cam-badge .rec.live{background:var(--lime);animation:pulse .8s infinite;}
+
+        .cam-hud-bottom{
+            position:absolute;bottom:0;left:0;right:0;z-index:6;
+            background:linear-gradient(transparent,rgba(0,0,0,.85));
+            padding:30px 16px 12px;
+        }
+        .cam-status{
+            font-family:'Share Tech Mono',monospace;font-size:.8rem;
+            color:var(--cyan);text-align:center;
+            text-shadow:0 0 10px rgba(0,240,255,.5);
+        }
+
+        /* === RECOGNITION RESULT === */
+        .recog-panel{
+            text-align:center;padding:28px;margin-top:20px;
+            background:linear-gradient(135deg,rgba(0,240,255,.03),rgba(255,0,170,.02));
+            border:1px solid rgba(0,240,255,.15);
+            position:relative;
+        }
+        .recog-panel::before{
+            content:'';position:absolute;top:-1px;left:20%;right:20%;height:1px;
+            background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+        }
+        .recog-name{
+            font-family:'Orbitron',sans-serif;font-size:1.8rem;font-weight:800;
+            color:#fff;letter-spacing:2px;
+            text-shadow:0 0 30px rgba(0,240,255,.5);
+            margin:8px 0;
+        }
+        .recog-meta{color:var(--textDim);font-size:.85rem;letter-spacing:1px;}
+        .recog-time{
+            font-family:'Share Tech Mono',monospace;font-size:.8rem;
+            color:var(--cyan);margin-top:6px;
+        }
+        .conf-meter{
+            display:inline-flex;align-items:center;gap:10px;
+            margin-top:12px;padding:8px 18px;
+            background:rgba(0,0,0,.3);border:1px solid rgba(0,240,255,.15);
+        }
+        .conf-meter .bar{width:100px;height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;}
+        .conf-meter .bar-fill{height:100%;border-radius:3px;transition:.3s;}
+        .conf-meter .bar-fill.high{background:linear-gradient(90deg,var(--lime),#7fff00);}
+        .conf-meter .bar-fill.med{background:linear-gradient(90deg,var(--orange),var(--gold));}
+        .conf-meter .bar-fill.low{background:linear-gradient(90deg,var(--magenta),#ff4444);}
+        .conf-meter span{font-family:'Share Tech Mono',monospace;font-size:.75rem;color:var(--cyan);}
+
+        .action-btns{display:flex;gap:14px;justify-content:center;margin-top:20px;flex-wrap:wrap;}
+
+        /* === BUTTONS === */
+        .btn{
+            padding:12px 28px;border:none;cursor:pointer;
+            font-family:'Rajdhani',sans-serif;font-size:.9rem;font-weight:700;
+            letter-spacing:2px;text-transform:uppercase;
+            position:relative;overflow:hidden;
+            transition:all .3s ease;
+            clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+        }
+        .btn::before{
+            content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+            background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);
+            transition:.5s;
+        }
+        .btn:hover::before{left:100%;}
+
+        .btn-cyan{
+            background:linear-gradient(135deg,var(--cyanDark),var(--cyan));color:var(--bg);
+            box-shadow:0 0 20px rgba(0,240,255,.3),inset 0 1px 0 rgba(255,255,255,.2);
+        }
+        .btn-cyan:hover{box-shadow:0 0 40px rgba(0,240,255,.5);transform:translateY(-2px);}
+        .btn-cyan:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none;}
+
+        .btn-lime{
+            background:linear-gradient(135deg,#2d9a00,var(--lime));color:var(--bg);
+            box-shadow:0 0 20px rgba(57,255,20,.3);
+        }
+        .btn-lime:hover{box-shadow:0 0 40px rgba(57,255,20,.5);transform:translateY(-2px);}
+        .btn-lime:disabled{opacity:.3;cursor:not-allowed;transform:none;}
+
+        .btn-ghost{
+            background:rgba(0,240,255,.05);color:var(--cyan);
+            border:1px solid rgba(0,240,255,.2);
+            clip-path:none;
+        }
+        .btn-ghost:hover{background:rgba(0,240,255,.1);border-color:rgba(0,240,255,.4);}
+        .btn-ghost:disabled{opacity:.3;cursor:not-allowed;}
+
+        .btn-danger{
+            background:rgba(255,0,170,.1);color:var(--magenta);
+            border:1px solid rgba(255,0,170,.2);
+            clip-path:none;
+        }
+        .btn-danger:hover{background:rgba(255,0,170,.2);}
+
+        .btn-sm{padding:8px 16px;font-size:.75rem;letter-spacing:1px;}
+
+        /* === FORM === */
+        .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+        .form-grid-3{grid-template-columns:1fr 1fr 1fr;}
+        .field{position:relative;}
+        .field label{
+            display:block;font-family:'Share Tech Mono',monospace;
+            font-size:.7rem;color:var(--cyan);letter-spacing:2px;
+            margin-bottom:6px;text-transform:uppercase;
+        }
+        .field input,.field select{
+            width:100%;padding:12px 16px;
+            background:rgba(0,240,255,.03);
+            border:1px solid rgba(0,240,255,.15);
+            color:#fff;font-family:'Rajdhani',sans-serif;font-size:.95rem;
+            outline:none;transition:.3s;letter-spacing:1px;
+        }
+        .field input::placeholder{color:var(--textDim);}
+        .field input:focus,.field select:focus{
+            border-color:var(--cyan);background:rgba(0,240,255,.06);
+            box-shadow:0 0 20px rgba(0,240,255,.1),inset 0 0 20px rgba(0,240,255,.03);
+        }
+        .field select{cursor:pointer;appearance:none;-webkit-appearance:none;
+            background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2300f0ff' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;
+        }
+        .field select option{background:var(--panel);color:#fff;}
+        .field-full{grid-column:1/-1;}
+
+        .section-title{
+            font-family:'Orbitron',sans-serif;font-size:.7rem;font-weight:600;
+            color:var(--magenta);letter-spacing:3px;text-transform:uppercase;
+            margin:24px 0 14px;display:flex;align-items:center;gap:12px;
+        }
+        .section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(255,0,170,.3),transparent);}
+
+        .role-selector{display:flex;gap:0;margin-bottom:20px;}
+        .role-selector label{
+            flex:1;text-align:center;padding:14px;cursor:pointer;
+            font-family:'Rajdhani',sans-serif;font-size:.9rem;font-weight:600;
+            color:var(--textDim);letter-spacing:1px;text-transform:uppercase;
+            background:rgba(0,240,255,.02);border:1px solid rgba(0,240,255,.1);
+            transition:.3s;
+        }
+        .role-selector label:first-of-type{border-right:none;}
+        .role-selector input{display:none;}
+        .role-selector input:checked+label{
+            background:linear-gradient(135deg,rgba(0,240,255,.1),rgba(0,240,255,.05));
+            color:var(--cyan);border-color:var(--cyan);
+            box-shadow:0 0 20px rgba(0,240,255,.1);
+        }
+
+        .year-selector{display:flex;gap:10px;flex-wrap:wrap;}
+        .year-selector label{
+            flex:1;min-width:100px;text-align:center;padding:12px;cursor:pointer;
+            font-family:'Rajdhani',sans-serif;font-size:.85rem;font-weight:600;
+            color:var(--textDim);letter-spacing:1px;
+            background:rgba(0,240,255,.02);border:1px solid rgba(0,240,255,.08);
+            transition:.3s;
+        }
+        .year-selector input{display:none;}
+        .year-selector input:checked+label{
+            background:linear-gradient(135deg,rgba(255,0,170,.1),rgba(255,0,170,.05));
+            color:var(--magenta);border-color:var(--magenta);
+        }
+        .year-selector label:hover{border-color:rgba(0,240,255,.3);}
+
+        .progress-container{margin-top:18px;}
+        .progress-bar{width:100%;height:8px;background:rgba(0,240,255,.1);overflow:hidden;}
+        .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--magenta));transition:.4s;box-shadow:0 0 15px var(--cyan);}
+        .progress-text{font-family:'Share Tech Mono',monospace;font-size:.75rem;color:var(--cyan);margin-top:8px;}
+
+        /* === STATS === */
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px;}
+        .stat-card{
+            background:linear-gradient(135deg,rgba(10,14,20,.9),rgba(13,17,23,.85));
+            border:1px solid rgba(0,240,255,.1);padding:22px;text-align:center;
+            position:relative;overflow:hidden;
+        }
+        .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.5;}
+        .stat-card .value{
+            font-family:'Orbitron',sans-serif;font-size:2.4rem;font-weight:800;
+            background:linear-gradient(135deg,var(--cyan),var(--magenta));
+            background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+            text-shadow:none;
+        }
+        .stat-card .label{
+            font-family:'Share Tech Mono',monospace;font-size:.7rem;
+            color:var(--textDim);letter-spacing:2px;text-transform:uppercase;margin-top:6px;
+        }
+
+        /* === TABLE === */
+        .table-container{
+            background:rgba(10,14,20,.9);border:1px solid rgba(0,240,255,.1);
+            overflow:hidden;
+        }
+        table{width:100%;border-collapse:collapse;}
+        thead{background:rgba(0,240,255,.05);}
+        th{
+            padding:14px 16px;text-align:left;
+            font-family:'Share Tech Mono',monospace;font-size:.7rem;
+            color:var(--cyan);letter-spacing:2px;text-transform:uppercase;
+            border-bottom:1px solid rgba(0,240,255,.1);
+        }
+        td{
+            padding:12px 16px;font-size:.85rem;color:var(--text);
+            border-bottom:1px solid rgba(0,240,255,.03);
+        }
+        tr:hover td{background:rgba(0,240,255,.02);}
+        td strong{color:#fff;font-weight:600;}
+        td .sub{font-size:.7rem;color:var(--textDim);display:block;}
+
+        .badge{display:inline-block;padding:3px 10px;font-family:'Share Tech Mono',monospace;font-size:.65rem;font-weight:600;letter-spacing:1px;}
+        .badge-in{background:rgba(57,255,20,.1);color:var(--lime);border:1px solid rgba(57,255,20,.2);}
+        .badge-out{background:rgba(0,240,255,.1);color:var(--cyan);border:1px solid rgba(0,240,255,.2);}
+        .badge-student{background:rgba(0,240,255,.1);color:var(--cyan);border:1px solid rgba(0,240,255,.2);}
+        .badge-teacher{background:rgba(255,107,0,.1);color:var(--orange);border:1px solid rgba(255,107,0,.2);}
+
+        .filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;}
+        .filters input,.filters select{
+            padding:10px 14px;background:rgba(0,240,255,.03);
+            border:1px solid rgba(0,240,255,.12);color:#fff;
+            font-family:'Rajdhani',sans-serif;font-size:.85rem;outline:none;
+        }
+        .filters input:focus,.filters select:focus{border-color:var(--cyan);}
+        .filters input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1) brightness(.6);}
+
+        .empty-state{text-align:center;padding:60px 20px;color:var(--textDim);}
+        .empty-state .icon{font-size:3rem;opacity:.3;margin-bottom:12px;}
+        .empty-state p{font-size:.9rem;letter-spacing:1px;}
+
+        /* === PEOPLE GRID === */
+        .people-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-top:18px;}
+        .person-card{
+            background:linear-gradient(135deg,rgba(10,14,20,.95),rgba(13,17,23,.9));
+            border:1px solid rgba(0,240,255,.1);padding:24px;text-align:center;
+            position:relative;transition:.4s ease;
+        }
+        .person-card::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.5;}
+        .person-card:hover{border-color:var(--cyan);transform:translateY(-6px);box-shadow:0 15px 40px rgba(0,0,0,.4),0 0 30px rgba(0,240,255,.1);}
+
+        .person-card .avatar{
+            width:80px;height:80px;border-radius:50%;object-fit:cover;
+            border:3px solid var(--cyan);margin-bottom:14px;
+            box-shadow:0 0 20px rgba(0,240,255,.3);
+        }
+        .person-card h3{
+            font-family:'Orbitron',sans-serif;font-size:.9rem;font-weight:700;
+            color:#fff;letter-spacing:1px;margin-bottom:6px;
+        }
+        .person-card .info{font-size:.75rem;color:var(--textDim);line-height:1.6;letter-spacing:.5px;}
+        .person-card .delete-btn{
+            position:absolute;top:12px;right:12px;
+            background:rgba(255,0,170,.1);border:1px solid rgba(255,0,170,.15);
+            color:var(--magenta);cursor:pointer;
+            width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+            font-size:.8rem;transition:.2s;
+        }
+        .person-card .delete-btn:hover{background:rgba(255,0,170,.25);}
+        .person-card .role-tag{
+            display:inline-block;padding:2px 10px;margin-top:8px;
+            font-family:'Share Tech Mono',monospace;font-size:.6rem;letter-spacing:1px;
+        }
+
+        /* === TOAST === */
+        .toast-container{position:fixed;top:82px;right:20px;z-index:999;display:flex;flex-direction:column;gap:10px;}
+        .toast{
+            padding:14px 20px;font-size:.85rem;font-weight:500;
+            box-shadow:0 10px 40px rgba(0,0,0,.5);
+            animation:toast-in .4s ease-out;
+            display:flex;align-items:center;gap:10px;
+            clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+            max-width:380px;
+        }
+        .toast-success{background:rgba(57,255,20,.15);color:var(--lime);border:1px solid rgba(57,255,20,.2);}
+        .toast-error{background:rgba(255,0,170,.15);color:var(--magenta);border:1px solid rgba(255,0,170,.2);}
+        .toast-info{background:rgba(0,240,255,.15);color:var(--cyan);border:1px solid rgba(0,240,255,.2);}
+        @keyframes toast-in{from{transform:translateX(120%);opacity:0;}to{transform:none;opacity:1;}}
+        .toast.exit{animation:toast-out .3s ease forwards;}
+        @keyframes toast-out{to{transform:translateX(120%);opacity:0;}}
+
+        /* === LOADER === */
+        .loader-overlay{
+            position:fixed;inset:0;z-index:500;background:var(--bg);
+            display:flex;flex-direction:column;align-items:center;justify-content:center;
+        }
+        .loader-hex{
+            width:80px;height:80px;position:relative;margin-bottom:30px;
+        }
+        .loader-hex::before{
+            content:'';position:absolute;inset:0;
+            background:conic-gradient(var(--cyan),var(--magenta),var(--cyan));
+            clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+            animation:loader-spin 2s linear infinite;
+        }
+        @keyframes loader-spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+        .loader-hex::after{
+            content:'';position:absolute;inset:8px;background:var(--bg);
+            clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+        }
+        .loader-hex span{
+            position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+            font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:800;color:var(--cyan);z-index:1;
+        }
+        .loader-overlay h2{
+            font-family:'Orbitron',sans-serif;font-size:1rem;color:var(--cyan);
+            letter-spacing:4px;margin-bottom:8px;
+        }
+        .loader-overlay p{font-size:.8rem;color:var(--textDim);letter-spacing:2px;margin-bottom:30px;}
+        .load-steps{display:flex;flex-direction:column;gap:12px;width:280px;}
+        .load-step{display:flex;align-items:center;gap:12px;font-size:.8rem;color:var(--textDim);transition:.3s;}
+        .load-step.done{color:var(--lime);}
+        .load-step.active{color:var(--cyan);}
+        .load-step .check{font-family:'Share Tech Mono',monospace;width:20px;}
+
+        /* === RESPONSIVE === */
+        @media(max-width:768px){
+            .form-grid,.form-grid-3{grid-template-columns:1fr;}
+            .nav button{padding:12px 8px;font-size:.75rem;letter-spacing:0;gap:6px;}
+            .nav button .icon{display:none;}
+            .header{padding:0 14px;}
+            .main{padding:20px 12px;}
+            .stats-grid{grid-template-columns:1fr 1fr;}
+            .year-selector label{min-width:70px;padding:10px;}
+            .action-btns{flex-direction:column;align-items:center;}
+            .clock-display{display:none;}
+        }
+    </style>
+</head>
+<body>
+
+<!-- PARTICLES -->
+<div id="particles"></div>
+<div class="hex-grid"></div>
+<div class="scanlines"></div>
+
+<!-- LOADER -->
+<div class="loader-overlay" id="loader">
+    <div class="loader-hex"><span>NX</span></div>
+    <h2>NEXUS</h2>
+    <p id="loaderMsg">INITIALIZING SYSTEM...</p>
+    <div class="load-steps">
+        <div class="load-step" id="step1"><span class="check">[  ]</span> Face Detection Module</div>
+        <div class="load-step" id="step2"><span class="check">[  ]</span> Landmark Recognition</div>
+        <div class="load-step" id="step3"><span class="check">[  ]</span> Identity Matching Engine</div>
+        <div class="load-step" id="step4"><span class="check">[  ]</span> Camera Interface</div>
+    </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toasts"></div>
+
+<!-- HEADER -->
+<header class="header">
+    <div class="logo">
+        <div class="logo-hex"><span>NX</span></div>
+        <div class="logo-text">
+            <h1>NEXUS</h1>
+            <p>Facial Recognition System</p>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="clock-display" id="clock">00:00:00</div>
+        <div class="status-box">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">OFFLINE</span>
+        </div>
+    </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+    <button class="active" onclick="switchTab('attendance')"><span class="icon">◉</span> SCAN</button>
+    <button onclick="switchTab('register')"><span class="icon">⊕</span> REGISTER</button>
+    <button onclick="switchTab('records')"><span class="icon">☰</span> RECORDS</button>
+    <button onclick="switchTab('people')"><span class="icon">◎</span> DATABASE <span class="count" id="peopleCount">0</span></button>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+    
+    <!-- ATTENDANCE TAB -->
+    <section class="tab active" id="tab-attendance">
+        <div class="cyber-card">
+            <div class="card-header">
+                <h2>◉ IDENTITY SCANNER</h2>
+                <span class="tag">REAL-TIME</span>
+            </div>
+            <div class="cam-container">
+                <video id="vid1" autoplay muted playsinline></video>
+                <canvas id="cv1"></canvas>
+                <div class="cam-overlay">
+                    <div class="cam-corner tl"></div>
+                    <div class="cam-corner tr"></div>
+                    <div class="cam-corner bl"></div>
+                    <div class="cam-corner br"></div>
+                </div>
+                <div class="cam-scanline"></div>
+                <div class="cam-hud-top">
+                    <div class="cam-badge"><span class="rec" id="liveDot"></span> <span id="camLabel1">STANDBY</span></div>
+                    <div class="cam-badge" id="camTime1">00:00:00</div>
+                </div>
+                <div class="cam-hud-bottom">
+                    <p class="cam-status" id="camStatus1">INITIALIZING...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="recog-panel" id="recogPanel">
+            <p id="recogHint" style="color:var(--textDim);font-size:.9rem;letter-spacing:1px;">POSITION FACE IN FRAME FOR IDENTIFICATION</p>
+            <div id="recogResult" style="display:none;">
+                <div class="recog-name" id="rName"></div>
+                <div class="recog-meta" id="rInfo"></div>
+                <div class="recog-time" id="rTime"></div>
+                <div class="conf-meter">
+                    <span>MATCH:</span>
+                    <div class="bar"><div class="bar-fill" id="confBar"></div></div>
+                    <span id="confText">0%</span>
+                </div>
+            </div>
+            <div class="action-btns">
+                <button class="btn btn-lime" id="btnCheckIn" onclick="markAttendance('IN')" disabled>✓ CHECK IN</button>
+                <button class="btn btn-ghost" id="btnCheckOut" onclick="markAttendance('OUT')" disabled>↩ CHECK OUT</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- REGISTER TAB -->
+    <section class="tab" id="tab-register">
+        <div class="cyber-card">
+            <div class="card-header">
+                <h2>◉ CAPTURE MODULE</h2>
+                <span class="tag">BIOMETRIC</span>
+            </div>
+            <div class="cam-container">
+                <video id="vid2" autoplay muted playsinline></video>
+                <canvas id="cv2"></canvas>
+                <div class="cam-overlay">
+                    <div class="cam-corner tl"></div>
+                    <div class="cam-corner tr"></div>
+                    <div class="cam-corner bl"></div>
+                    <div class="cam-corner br"></div>
+                </div>
+                <div class="cam-hud-top">
+                    <div class="cam-badge"><span class="rec" id="regDot"></span> <span id="camLabel2">READY</span></div>
+                </div>
+                <div class="cam-hud-bottom">
+                    <p class="cam-status" id="camStatus2">ALIGN FACE WITHIN FRAME</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cyber-card magenta" style="margin-top:20px;">
+            <div class="card-header">
+                <h2>⊕ NEW IDENTITY</h2>
+                <span class="tag">ENTRY</span>
+            </div>
+
+            <!-- Role Selector -->
+            <div class="section-title">◈ CLASSIFICATION</div>
+            <div class="role-selector">
+                <input type="radio" name="role" id="roleStudent" value="Student" checked>
+                <label for="roleStudent" onclick="setRole('Student')">🎓 STUDENT</label>
+                <input type="radio" name="role" id="roleTeacher" value="Teacher">
+                <label for="roleTeacher" onclick="setRole('Teacher')">👨‍🏫 TEACHER</label>
+            </div>
+
+            <!-- Personal Info -->
+            <div class="section-title">◈ PERSONAL DATA</div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Full Name *</label>
+                    <input id="regName" placeholder="Enter full name">
+                </div>
+                <div class="field">
+                    <label id="idLabel">Roll Number</label>
+                    <input id="regId" placeholder="e.g. BCA-2024-042">
+                </div>
+                <div class="field">
+                    <label>Phone</label>
+                    <input id="regPhone" placeholder="Mobile number" type="tel">
+                </div>
+                <div class="field">
+                    <label>Email</label>
+                    <input id="regEmail" placeholder="Email address" type="email">
+                </div>
+            </div>
+
+            <!-- Student Fields -->
+            <div id="studentFields">
+                <div class="section-title">◈ ACADEMIC INFO</div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label>Stream / Course *</label>
+                        <select id="regStream">
+                            <option value="">— Select Stream —</option>
+                            <optgroup label="◆ UNDERGRADUATE">
+                                <option value="BCA">BCA — Bachelor of Computer Applications</option>
+                                <option value="BBA">BBA — Bachelor of Business Admin</option>
+                                <option value="BCom">B.Com — Bachelor of Commerce</option>
+                                <option value="BSc">B.Sc — Bachelor of Science</option>
+                                <option value="BA">B.A — Bachelor of Arts</option>
+                                <option value="BTech">B.Tech — Bachelor of Technology</option>
+                                <option value="BPharm">B.Pharm — Bachelor of Pharmacy</option>
+                                <option value="LLB">LLB — Bachelor of Law</option>
+                            </optgroup>
+                            <optgroup label="◆ POSTGRADUATE">
+                                <option value="MCA">MCA — Master of Computer Applications</option>
+                                <option value="MBA">MBA — Master of Business Admin</option>
+                                <option value="MCom">M.Com — Master of Commerce</option>
+                                <option value="MSc">M.Sc — Master of Science</option>
+                                <option value="MA">M.A — Master of Arts</option>
+                                <option value="MTech">M.Tech — Master of Technology</option>
+                            </optgroup>
+                            <optgroup label="◆ OTHER">
+                                <option value="Diploma">Diploma</option>
+                                <option value="PhD">PhD / Research</option>
+                                <option value="Other">Other</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Section</label>
+                        <input id="regSection" placeholder="e.g. A, B, C">
+                    </div>
+                </div>
+
+                <div style="margin-top:18px;">
+                    <label style="font-family:'Share Tech Mono',monospace;font-size:.7rem;color:var(--cyan);letter-spacing:2px;display:block;margin-bottom:10px;">YEAR *</label>
+                    <div class="year-selector">
+                        <input type="radio" name="year" id="y1" value="1st Year">
+                        <label for="y1">1ST YEAR</label>
+                        <input type="radio" name="year" id="y2" value="2nd Year">
+                        <label for="y2">2ND YEAR</label>
+                        <input type="radio" name="year" id="y3" value="3rd Year">
+                        <label for="y3">3RD YEAR</label>
+                        <input type="radio" name="year" id="y4" value="Final Year">
+                        <label for="y4">FINAL YEAR</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teacher Fields -->
+            <div id="teacherFields" style="display:none;">
+                <div class="section-title">◈ DEPARTMENT INFO</div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label>Department *</label>
+                        <select id="regDept">
+                            <option value="">— Select Department —</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Commerce">Commerce</option>
+                            <option value="Business Admin">Business Administration</option>
+                            <option value="Science">Science</option>
+                            <option value="Arts">Arts</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="English">English</option>
+                            <option value="Physics">Physics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="Economics">Economics</option>
+                            <option value="Management">Management</option>
+                            <option value="Law">Law</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Designation</label>
+                        <select id="regDesignation">
+                            <option value="">— Select —</option>
+                            <option value="Professor">Professor</option>
+                            <option value="Assoc. Professor">Associate Professor</option>
+                            <option value="Asst. Professor">Assistant Professor</option>
+                            <option value="Lecturer">Lecturer</option>
+                            <option value="HOD">Head of Department</option>
+                            <option value="Lab Instructor">Lab Instructor</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">◈ CAPTURE</div>
+            <button class="btn btn-cyan" id="btnCapture" onclick="startCapture()" disabled style="width:100%;justify-content:center;">
+                ◉ CAPTURE BIOMETRIC — 5 SAMPLES
+            </button>
+            <div class="progress-container" id="progressWrap" style="display:none;">
+                <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                <p class="progress-text" id="progressText">CAPTURING... HOLD POSITION</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- RECORDS TAB -->
+    <section class="tab" id="tab-records">
+        <div class="stats-grid">
+            <div class="stat-card"><div class="value" id="statToday">0</div><div class="label">Today Check-ins</div></div>
+            <div class="stat-card"><div class="value" id="statTotal">0</div><div class="label">Total Records</div></div>
+            <div class="stat-card"><div class="value" id="statPeople">0</div><div class="label">Registered</div></div>
+            <div class="stat-card"><div class="value" id="statRate">0%</div><div class="label">Today Rate</div></div>
+        </div>
+
+        <div class="cyber-card">
+            <div class="card-header" style="justify-content:space-between;">
+                <h2>☰ ATTENDANCE LOG</h2>
+                <div style="display:flex;gap:10px;">
+                    <button class="btn btn-danger btn-sm" onclick="clearRecords()">✕ CLEAR</button>
+                    <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ EXPORT</button>
+                </div>
+            </div>
+
+            <div class="filters">
+                <input type="date" id="filterDate" onchange="renderRecords()">
+                <input type="text" id="filterName" placeholder="Search name..." oninput="renderRecords()">
+                <select id="filterStream" onchange="renderRecords()">
+                    <option value="">All Streams</option>
+                    <option value="BCA">BCA</option>
+                    <option value="BBA">BBA</option>
+                    <option value="BCom">B.Com</option>
+                    <option value="BSc">B.Sc</option>
+                    <option value="BTech">B.Tech</option>
+                    <option value="MCA">MCA</option>
+                    <option value="MBA">MBA</option>
+                    <option value="Teacher">Teachers Only</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>#</th><th>Name</th><th>ID</th><th>Stream/Dept</th><th>Date</th><th>Time</th><th>Type</th></tr></thead>
+                    <tbody id="recordsBody"></tbody>
+                </table>
+                <div class="empty-state" id="emptyRecords" style="display:none;">
+                    <div class="icon">☰</div>
+                    <p>NO RECORDS FOUND</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PEOPLE TAB -->
+    <section class="tab" id="tab-people">
+        <div class="cyber-card">
+            <div class="card-header" style="justify-content:space-between;">
+                <h2>◎ REGISTERED IDENTITIES</h2>
+                <div style="display:flex;gap:10px;">
+                    <select id="filterPeople" onchange="renderPeople()" style="padding:8px 14px;background:rgba(0,240,255,.03);border:1px solid rgba(0,240,255,.12);color:#fff;font-family:'Rajdhani',sans-serif;font-size:.8rem;">
+                        <option value="">All</option>
+                        <option value="Student">Students</option>
+                        <option value="Teacher">Teachers</option>
+                    </select>
+                    <button class="btn btn-danger btn-sm" onclick="clearPeople()">✕ CLEAR ALL</button>
+                </div>
+            </div>
+
+            <div class="people-grid" id="peopleGrid"></div>
+            <div class="empty-state" id="emptyPeople" style="display:none;">
+                <div class="icon">◎</div>
+                <p>NO IDENTITIES REGISTERED<br><small style="opacity:.5;">Use REGISTER tab to add faces</small></p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+// ============ STATE ============
+let stream = null, modelsLoaded = false, faceMatcher = null, currentDetection = null;
+let recognitionLoop = null, isCapturing = false, capturedDescriptors = [];
+const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
+
+// ============ STORAGE ============
+const loadPeople = () => { try { return JSON.parse(localStorage.getItem('nexus_people') || '[]'); } catch { return []; } };
+const savePeople = (arr) => {
+    const data = arr.map(p => ({ ...p, descriptors: p.descriptors.map(d => Array.isArray(d) ? d : Array.from(d)) }));
+    localStorage.setItem('nexus_people', JSON.stringify(data));
+    document.getElementById('peopleCount').textContent = arr.length;
+};
+const loadRecords = () => { try { return JSON.parse(localStorage.getItem('nexus_records') || '[]'); } catch { return []; } };
+const saveRecords = (arr) => localStorage.setItem('nexus_records', JSON.stringify(arr));
+
+// ============ PARTICLES ============
+function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 50; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (8 + Math.random() * 12) + 's';
+        p.style.animationDelay = Math.random() * 10 + 's';
+        p.style.background = Math.random() > 0.5 ? 'var(--cyan)' : 'var(--magenta)';
+        container.appendChild(p);
+    }
+}
+
+// ============ CLOCK ============
+setInterval(() => {
+    const now = new Date();
+    const time = now.toLocaleTimeString();
+    document.getElementById('clock').textContent = time;
+    const ct = document.getElementById('camTime1');
+    if (ct) ct.textContent = time;
+}, 1000);
+
+// ============ TABS ============
+const tabs = ['attendance', 'register', 'records', 'people'];
+function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelectorAll('.nav button')[tabs.indexOf(name)].classList.add('active');
+    if (name === 'records') renderRecords();
+    if (name === 'people') renderPeople();
+    if (name === 'attendance') startRecognition(); else stopRecognition();
+}
+
+// ============ TOAST ============
+function showToast(msg, type = 'info') {
+    const icons = { success: '✓', error: '✕', info: '◉' };
+    const d = document.createElement('div');
+    d.className = 'toast toast-' + type;
+    d.innerHTML = '<span>' + icons[type] + '</span> ' + msg;
+    document.getElementById('toasts').appendChild(d);
+    setTimeout(() => { d.classList.add('exit'); setTimeout(() => d.remove(), 300); }, 4000);
+}
+
+// ============ ROLE TOGGLE ============
+function setRole(role) {
+    const isStudent = role === 'Student';
+    document.getElementById('studentFields').style.display = isStudent ? 'block' : 'none';
+    document.getElementById('teacherFields').style.display = isStudent ? 'none' : 'block';
+    document.getElementById('idLabel').textContent = isStudent ? 'Roll Number' : 'Employee ID';
+    document.getElementById('regId').placeholder = isStudent ? 'e.g. BCA-2024-042' : 'e.g. EMP-042';
+}
+
+// ============ INIT ============
+async function init() {
+    createParticles();
+    try {
+        setStep('step1', 'active');
+        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+        setStep('step1', 'done');
+
+        setStep('step2', 'active');
+        await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+        setStep('step2', 'done');
+
+        setStep('step3', 'active');
+        await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+        setStep('step3', 'done');
+
+        modelsLoaded = true;
+        setStep('step4', 'active');
+        document.getElementById('loaderMsg').textContent = 'REQUESTING CAMERA ACCESS...';
+        await setupCamera();
+        setStep('step4', 'done');
+
+        buildMatcher();
+        document.getElementById('statusDot').classList.add('on');
+        document.getElementById('statusText').textContent = 'ONLINE';
+        document.getElementById('liveDot').classList.add('live');
+        document.getElementById('camLabel1').textContent = 'SCANNING';
+        document.getElementById('camLabel2').textContent = 'ACTIVE';
+        document.getElementById('camStatus1').textContent = 'SEARCHING FOR FACES...';
+        document.getElementById('camStatus2').textContent = 'ALIGN FACE WITHIN FRAME';
+        document.getElementById('btnCapture').disabled = false;
+        document.getElementById('peopleCount').textContent = loadPeople().length;
+
+        setTimeout(() => { document.getElementById('loader').style.display = 'none'; }, 600);
+        startRecognition();
+    } catch (e) {
+        console.error(e);
+        document.getElementById('loaderMsg').textContent = 'ERROR: ' + e.message;
+        showToast('Initialization failed: ' + e.message, 'error');
+    }
+}
+
+function setStep(id, state) {
+    const el = document.getElementById(id);
+    el.className = 'load-step ' + state;
+    el.querySelector('.check').textContent = state === 'done' ? '[OK]' : state === 'active' ? '[..]' : '[  ]';
+}
+
+async function setupCamera() {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' } });
+    const v1 = document.getElementById('vid1'), v2 = document.getElementById('vid2');
+    v1.srcObject = stream; v2.srcObject = stream;
+    await new Promise(r => { v1.onloadedmetadata = () => r(); });
+    const c1 = document.getElementById('cv1'), c2 = document.getElementById('cv2');
+    c1.width = v1.videoWidth; c1.height = v1.videoHeight;
+    c2.width = v1.videoWidth; c2.height = v1.videoHeight;
+}
+
+// ============ MATCHER ============
+function buildMatcher() {
+    const people = loadPeople();
+    if (!people.length) { faceMatcher = null; return; }
+    const labeled = [];
+    for (const p of people) {
+        if (p.descriptors && p.descriptors.length) {
+            labeled.push(new faceapi.LabeledFaceDescriptors(p.name, p.descriptors.map(d => new Float32Array(d))));
+        }
+    }
+    faceMatcher = labeled.length ? new faceapi.FaceMatcher(labeled, 0.5) : null;
+}
+
+// ============ RECOGNITION LOOP ============
+function startRecognition() {
+    if (recognitionLoop) return;
+    recognitionLoop = setInterval(async () => {
+        if (!modelsLoaded) return;
+        const vid = document.getElementById('vid1');
+        if (vid.readyState < 2) return;
+
+        const detection = await faceapi.detectSingleFace(vid, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }))
+            .withFaceLandmarks().withFaceDescriptor();
+
+        const cv = document.getElementById('cv1'), ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, cv.width, cv.height);
+
+        if (detection) {
+            currentDetection = detection;
+            const b = detection.detection.box;
+
+            // Glow box
+            ctx.shadowColor = 'rgba(0,240,255,.7)';
+            ctx.shadowBlur = 25;
+            ctx.strokeStyle = 'var(--cyan)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(b.x, b.y, b.width, b.height);
+            ctx.shadowBlur = 0;
+
+            // Corners
+            drawCorners(ctx, b.x, b.y, b.width, b.height, 20, '#00f0ff');
+
+            // Landmarks
+            const lm = detection.landmarks.positions;
+            ctx.fillStyle = 'rgba(255,0,170,.6)';
+            for (const pt of lm) { ctx.beginPath(); ctx.arc(pt.x, pt.y, 1.5, 0, Math.PI * 2); ctx.fill(); }
+
+            if (faceMatcher) {
+                const best = faceMatcher.findBestMatch(detection.descriptor);
+                if (best.label !== 'unknown') {
+                    const conf = Math.round((1 - best.distance) * 100);
+                    const person = loadPeople().find(p => p.name === best.label);
+
+                    document.getElementById('rName').textContent = best.label;
+
+                    let info = '';
+                    if (person) {
+                        if (person.role === 'Teacher') {
+                            info = '👨‍🏫 TEACHER';
+                            if (person.dept && person.dept !== 'N/A') info += ' • ' + person.dept;
+                            if (person.designation && person.designation !== 'N/A') info += ' • ' + person.designation;
+                        } else {
+                            info = '🎓 STUDENT';
+                            if (person.stream && person.stream !== 'N/A') info += ' • ' + person.stream;
+                            if (person.year && person.year !== 'N/A') info += ' • ' + person.year;
+                            if (person.section && person.section !== 'N/A') info += ' • SEC ' + person.section;
+                        }
+                    }
+                    document.getElementById('rInfo').textContent = info;
+                    document.getElementById('rTime').textContent = new Date().toLocaleTimeString();
+
+                    const confBar = document.getElementById('confBar');
+                    confBar.style.width = conf + '%';
+                    confBar.className = 'bar-fill ' + (conf > 75 ? 'high' : conf > 55 ? 'med' : 'low');
+                    document.getElementById('confText').textContent = conf + '%';
+
+                    document.getElementById('recogResult').style.display = 'block';
+                    document.getElementById('recogHint').style.display = 'none';
+                    document.getElementById('btnCheckIn').disabled = false;
+                    document.getElementById('btnCheckOut').disabled = false;
+
+                    // Label on canvas
+                    ctx.font = '600 13px Rajdhani, sans-serif';
+                    const tw = ctx.measureText(best.label + ' // ' + conf + '%').width;
+                    ctx.fillStyle = 'rgba(0,0,0,.8)';
+                    ctx.fillRect(b.x, b.y - 28, tw + 16, 22);
+                    ctx.strokeStyle = 'var(--cyan)';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(b.x, b.y - 28, tw + 16, 22);
+                    ctx.fillStyle = 'var(--cyan)';
+                    ctx.fillText(best.label + ' // ' + conf + '%', b.x + 8, b.y - 12);
+
+                    document.getElementById('camStatus1').textContent = 'IDENTIFIED: ' + best.label;
+                } else {
+                    resetRecogUI('FACE DETECTED — UNKNOWN IDENTITY');
+                }
+            } else {
+                resetRecogUI('NO IDENTITIES IN DATABASE');
+            }
+        } else {
+            currentDetection = null;
+            resetRecogUI('SCANNING FOR FACES...');
+        }
+    }, 350);
+}
+
+function stopRecognition() { if (recognitionLoop) { clearInterval(recognitionLoop); recognitionLoop = null; } }
+
+function resetRecogUI(msg) {
+    document.getElementById('camStatus1').textContent = msg;
+    document.getElementById('recogResult').style.display = 'none';
+    document.getElementById('recogHint').style.display = 'block';
+    document.getElementById('recogHint').textContent = msg;
+    document.getElementById('btnCheckIn').disabled = true;
+    document.getElementById('btnCheckOut').disabled = true;
+}
+
+function drawCorners(ctx, x, y, w, h, len, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'square';
+    // TL
+    ctx.beginPath(); ctx.moveTo(x, y + len); ctx.lineTo(x, y); ctx.lineTo(x + len, y); ctx.stroke();
+    // TR
+    ctx.beginPath(); ctx.moveTo(x + w - len, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + len); ctx.stroke();
+    // BL
+    ctx.beginPath(); ctx.moveTo(x, y + h - len); ctx.lineTo(x, y + h); ctx.lineTo(x + len, y + h); ctx.stroke();
+    // BR
+    ctx.beginPath(); ctx.moveTo(x + w - len, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - len); ctx.stroke();
+}
+
+// ============ MARK ATTENDANCE ============
+function markAttendance(type) {
+    const name = document.getElementById('rName').textContent;
+    if (!name) { showToast('No identity recognized', 'error'); return; }
+
+    const people = loadPeople();
+    const person = people.find(p => p.name === name);
+    const now = new Date();
+
+    const record = {
+        name,
+        empId: person ? person.empId : '',
+        role: person ? person.role : '',
+        stream: person ? (person.role === 'Teacher' ? person.dept : person.stream) : '',
+        year: person ? person.year : '',
+        section: person ? person.section : '',
+        designation: person ? person.designation : '',
+        date: now.toLocaleDateString('en-CA'),
+        time: now.toLocaleTimeString(),
+        ts: now.getTime(),
+        type
+    };
+
+    const records = loadRecords();
+    if (records.find(r => r.name === name && r.type === type && (now.getTime() - r.ts) < 120000)) {
+        showToast(name + ' already checked ' + type.toLowerCase() + ' recently', 'error');
+        return;
+    }
+
+    records.unshift(record);
+    saveRecords(records);
+    showToast(name + ' checked ' + type.toLowerCase() + ' at ' + record.time, 'success');
+}
+
+// ============ CAPTURE REGISTRATION ============
+async function startCapture() {
+    const name = document.getElementById('regName').value.trim();
+    if (!name) { showToast('Enter name first', 'error'); return; }
+    if (loadPeople().find(p => p.name.toLowerCase() === name.toLowerCase())) {
+        showToast('This name already exists', 'error'); return;
+    }
+
+    const role = document.querySelector('input[name="role"]:checked').value;
+
+    if (role === 'Student') {
+        const stream = document.getElementById('regStream').value;
+        const year = document.querySelector('input[name="year"]:checked');
+        if (!stream) { showToast('Select a stream', 'error'); return; }
+        if (!year) { showToast('Select a year', 'error'); return; }
+    } else {
+        const dept = document.getElementById('regDept').value;
+        if (!dept) { showToast('Select a department', 'error'); return; }
+    }
+
+    isCapturing = true;
+    capturedDescriptors = [];
+    document.getElementById('progressWrap').style.display = 'block';
+    document.getElementById('btnCapture').disabled = true;
+    document.getElementById('btnCapture').textContent = '◉ CAPTURING...';
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('regDot').classList.add('live');
+
+    const needed = 5;
+    let attempts = 0, maxAttempts = 60;
+
+    const loop = setInterval(async () => {
+        if (capturedDescriptors.length >= needed || attempts >= maxAttempts) {
+            clearInterval(loop);
+            finishCapture();
+            return;
+        }
+        attempts++;
+
+        const vid = document.getElementById('vid2');
+        if (vid.readyState < 2) return;
+
+        const det = await faceapi.detectSingleFace(vid, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 }))
+            .withFaceLandmarks().withFaceDescriptor();
+
+        const cv = document.getElementById('cv2'), ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, cv.width, cv.height);
+
+        if (det) {
+            const b = det.detection.box;
+            ctx.strokeStyle = 'var(--lime)';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = 'rgba(57,255,20,.5)';
+            ctx.shadowBlur = 20;
+            ctx.strokeRect(b.x, b.y, b.width, b.height);
+            ctx.shadowBlur = 0;
+            drawCorners(ctx, b.x, b.y, b.width, b.height, 20, '#39ff14');
+
+            capturedDescriptors.push(Array.from(det.descriptor));
+            const pct = Math.round(capturedDescriptors.length / needed * 100);
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('progressText').textContent = 'CAPTURED ' + capturedDescriptors.length + '/' + needed + ' — TURN HEAD SLIGHTLY';
+            document.getElementById('camStatus2').textContent = 'CAPTURING... ' + capturedDescriptors.length + '/' + needed;
+        } else {
+            document.getElementById('camStatus2').textContent = 'NO FACE DETECTED — LOOK AT CAMERA';
+        }
+    }, 500);
+}
+
+function finishCapture() {
+    isCapturing = false;
+    document.getElementById('regDot').classList.remove('live');
+
+    const name = document.getElementById('regName').value.trim();
+    if (capturedDescriptors.length < 3) {
+        showToast('Not enough samples. Try better lighting.', 'error');
+        resetRegForm();
+        return;
+    }
+
+    // Create avatar
+    const vid = document.getElementById('vid2');
+    const sc = document.createElement('canvas');
+    sc.width = 120; sc.height = 120;
+    const sx = sc.getContext('2d');
+    const vw = vid.videoWidth, vh = vid.videoHeight, sz = Math.min(vw, vh);
+    sx.drawImage(vid, (vw - sz) / 2, (vh - sz) / 2, sz, sz, 0, 0, 120, 120);
+    const avatar = sc.toDataURL('image/jpeg', 0.7);
+
+    const role = document.querySelector('input[name="role"]:checked').value;
+    const yearEl = document.querySelector('input[name="year"]:checked');
+
+    const person = {
+        name,
+        role,
+        empId: document.getElementById('regId').value.trim() || 'N/A',
+        phone: document.getElementById('regPhone').value.trim() || 'N/A',
+        email: document.getElementById('regEmail').value.trim() || 'N/A',
+        stream: role === 'Student' ? (document.getElementById('regStream').value || 'N/A') : 'N/A',
+        year: role === 'Student' ? (yearEl ? yearEl.value : 'N/A') : 'N/A',
+        section: role === 'Student' ? (document.getElementById('regSection').value.trim() || 'N/A') : 'N/A',
+        dept: role === 'Teacher' ? (document.getElementById('regDept').value || 'N/A') : 'N/A',
+        designation: role === 'Teacher' ? (document.getElementById('regDesignation').value || 'N/A') : 'N/A',
+        avatar,
+        descriptors: capturedDescriptors,
+        registeredAt: new Date().toLocaleString()
+    };
+
+    const people = loadPeople();
+    people.push(person);
+    savePeople(people);
+    buildMatcher();
+    showToast(name + ' registered with ' + capturedDescriptors.length + ' face samples!', 'success');
+    resetRegForm();
+}
+
+function resetRegForm() {
+    ['regName', 'regId', 'regPhone', 'regEmail', 'regSection'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    document.getElementById('regStream').value = '';
+    document.getElementById('regDept').value = '';
+    document.getElementById('regDesignation').value = '';
+    const yChecked = document.querySelector('input[name="year"]:checked');
+    if (yChecked) yChecked.checked = false;
+    document.getElementById('progressWrap').style.display = 'none';
+    document.getElementById('btnCapture').disabled = false;
+    document.getElementById('btnCapture').textContent = '◉ CAPTURE BIOMETRIC — 5 SAMPLES';
+    document.getElementById('camStatus2').textContent = 'ALIGN FACE WITHIN FRAME';
+    capturedDescriptors = [];
+}
+
+// ============ RECORDS ============
+function renderRecords() {
+    let records = loadRecords();
+    const fd = document.getElementById('filterDate').value;
+    const fn = document.getElementById('filterName').value.trim().toLowerCase();
+    const fs = document.getElementById('filterStream').value;
+
+    let filtered = records;
+    if (fd) filtered = filtered.filter(r => r.date === fd);
+    if (fn) filtered = filtered.filter(r => r.name.toLowerCase().includes(fn));
+    if (fs) {
+        if (fs === 'Teacher') filtered = filtered.filter(r => r.role === 'Teacher');
+        else filtered = filtered.filter(r => r.stream === fs);
+    }
+
+    const tbody = document.getElementById('recordsBody');
+    tbody.innerHTML = '';
+    document.getElementById('emptyRecords').style.display = filtered.length ? 'none' : 'block';
+
+    filtered.forEach((r, i) => {
+        const tr = document.createElement('tr');
+        const streamInfo = r.role === 'Teacher' ? (r.stream || r.dept || '—') : ((r.stream || '—') + (r.year && r.year !== 'N/A' ? ' • ' + r.year : ''));
+        const roleBadge = r.role === 'Teacher' ? '<span class="badge badge-teacher">TEACHER</span>' : '<span class="badge badge-student">STUDENT</span>';
+        tr.innerHTML = `
+            <td>${i + 1}</td>
+            <td><strong>${r.name}</strong><span class="sub">${roleBadge}</span></td>
+            <td>${r.empId && r.empId !== 'N/A' ? r.empId : '—'}</td>
+            <td>${streamInfo}</td>
+            <td>${r.date}</td>
+            <td>${r.time}</td>
+            <td><span class="badge ${r.type === 'IN' ? 'badge-in' : 'badge-out'}">${r.type}</span></td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    // Stats
+    const today = new Date().toLocaleDateString('en-CA');
+    const todayIn = records.filter(r => r.date === today && r.type === 'IN');
+    const peopleCount = loadPeople().length;
+    document.getElementById('statToday').textContent = todayIn.length;
+    document.getElementById('statTotal').textContent = records.length;
+    document.getElementById('statPeople').textContent = peopleCount;
+    document.getElementById('statRate').textContent = peopleCount ? Math.round(todayIn.length / peopleCount * 100) + '%' : '0%';
+}
+
+// ============ PEOPLE ============
+function renderPeople() {
+    const people = loadPeople();
+    const filter = document.getElementById('filterPeople').value;
+    const filtered = filter ? people.filter(p => p.role === filter) : people;
+
+    const grid = document.getElementById('peopleGrid');
+    grid.innerHTML = '';
+    document.getElementById('emptyPeople').style.display = filtered.length ? 'none' : 'block';
+
+    filtered.forEach((p, idx) => {
+        const realIdx = people.indexOf(p);
+        const c = document.createElement('div');
+        c.className = 'person-card';
+
+        const fallback = `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%230a0e14" width="100" height="100"/><text x="50" y="58" text-anchor="middle" fill="%2300f0ff" font-size="38" font-weight="bold">${p.name.charAt(0).toUpperCase()}</text></svg>`;
+
+        const roleTag = p.role === 'Teacher'
+            ? '<span class="role-tag badge-teacher">👨‍🏫 TEACHER</span>'
+            : '<span class="role-tag badge-student">🎓 STUDENT</span>';
+
+        let details = '';
+        if (p.role === 'Teacher') {
+            details = (p.dept && p.dept !== 'N/A' ? p.dept : '') + (p.designation && p.designation !== 'N/A' ? ' • ' + p.designation : '');
+        } else {
+            details = (p.stream && p.stream !== 'N/A' ? p.stream : '') + (p.year && p.year !== 'N/A' ? ' • ' + p.year : '') + (p.section && p.section !== 'N/A' ? ' • Sec ' + p.section : '');
+        }
+
+        c.innerHTML = `
+            <button class="delete-btn" onclick="deletePerson(${realIdx})" title="Delete">✕</button>
+            <img class="avatar" src="${p.avatar || fallback}" alt="${p.name}">
+            <h3>${p.name}</h3>
+            ${roleTag}
+            <p class="info">${p.empId && p.empId !== 'N/A' ? p.empId : ''}</p>
+            <p class="info">${details}</p>
+            <p class="info" style="margin-top:6px;">${p.descriptors.length} FACE SAMPLES</p>
+            <p class="info" style="font-size:.65rem;opacity:.4;margin-top:3px;">${p.registeredAt || '—'}</p>
+        `;
+        grid.appendChild(c);
+    });
+}
+
+function deletePerson(idx) {
+    if (!confirm('Remove this identity? This cannot be undone.')) return;
+    const people = loadPeople();
+    const name = people[idx].name;
+    people.splice(idx, 1);
+    savePeople(people);
+    buildMatcher();
+    renderPeople();
+    showToast(name + ' removed', 'info');
+}
+
+function clearRecords() {
+    if (!confirm('Delete ALL attendance records?')) return;
+    saveRecords([]);
+    renderRecords();
+    showToast('All records cleared', 'info');
+}
+
+function clearPeople() {
+    if (!confirm('Remove ALL registered identities? This cannot be undone.')) return;
+    savePeople([]);
+    buildMatcher();
+    renderPeople();
+    showToast('All identities removed', 'info');
+}
+
+function exportCSV() {
+    const records = loadRecords();
+    if (!records.length) { showToast('No records to export', 'error'); return; }
+    let csv = 'Name,Role,ID,Stream/Dept,Year,Section,Date,Time,Type\n';
+    records.forEach(r => {
+        csv += `"${r.name}","${r.role || ''}","${r.empId || ''}","${r.stream || ''}","${r.year || ''}","${r.section || ''}","${r.date}","${r.time}","${r.type}"\n`;
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'nexus_attendance_' + new Date().toLocaleDateString('en-CA') + '.csv';
+    a.click();
+    showToast('CSV exported successfully!', 'success');
+}
+
+// ============ BOOT ============
+window.addEventListener('load', () => {
+    document.getElementById('filterDate').value = new Date().toLocaleDateString('en-CA');
+    document.getElementById('peopleCount').textContent = loadPeople().length;
+    init();
+});
+</script>
+</body>
+</html> -->
